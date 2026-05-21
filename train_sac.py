@@ -8,13 +8,14 @@ import os
 import sys
 
 import yaml
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stable_baselines3 import SAC
 from stable_baselines3.common.callbacks import CheckpointCallback
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 from env_factory import make_reach_over_env
-from policies.sac_bc_policy import SACBCPolicy
+from policies.sac_bc_policy import load_bc_into_sac
+from wrappers.sb3_compat import SB3CompatWrapper
 
 
 def load_config(path: str = "configs/default.yaml"):
@@ -31,20 +32,24 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
 
+    if not os.path.exists(args.bc_checkpoint):
+        raise FileNotFoundError(f"BC checkpoint not found: {args.bc_checkpoint}")
+
     sac_cfg = load_config(args.config)["sac"]
     total_timesteps = args.total_timesteps or sac_cfg["total_timesteps"]
     os.makedirs(args.out_dir, exist_ok=True)
 
-    env = make_reach_over_env(
-        obs_mode="vision_lang",
-        reward_mode="sac",
-        seed=args.seed,
-        randomize_colors=True,
+    env = SB3CompatWrapper(
+        make_reach_over_env(
+            obs_mode="vision_lang",
+            reward_mode="sac",
+            seed=args.seed,
+            randomize_colors=True,
+        )
     )
 
-    policy_kwargs = {"bc_checkpoint": args.bc_checkpoint}
     model = SAC(
-        SACBCPolicy,
+        "MlpPolicy",
         env,
         verbose=1,
         seed=args.seed,
@@ -53,8 +58,10 @@ def main():
         batch_size=sac_cfg["batch_size"],
         gamma=sac_cfg["gamma"],
         tau=sac_cfg["tau"],
-        policy_kwargs=policy_kwargs,
+        policy_kwargs=dict(net_arch=dict(pi=[512, 256], qf=[512, 256])),
     )
+    load_bc_into_sac(model, args.bc_checkpoint)
+    print(f"Initialized SAC actor/critic from {args.bc_checkpoint}")
 
     checkpoint_cb = CheckpointCallback(
         save_freq=sac_cfg["checkpoint_freq"],

@@ -18,6 +18,9 @@ class VisionLanguageWrapper(gym.Wrapper):
         low, high = self.env.action_spec
         self.action_space = spaces.Box(low=low, high=high, dtype=np.float32)
 
+    def seed(self, seed=None):
+        return [seed] if seed is not None else []
+
     def _instruction(self):
         if self._instruction_override is not None:
             return self._instruction_override

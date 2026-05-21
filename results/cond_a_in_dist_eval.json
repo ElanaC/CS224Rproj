@@ -1,0 +1,77 @@
+{
+  "n_episodes": 10,
+  "task_success_rate": {
+    "mean": 0.0,
+    "std": 0.0
+  },
+  "language_compliance_rate": {
+    "mean": 1.0,
+    "std": 0.0
+  },
+  "distractor_lift_rate": {
+    "mean": 0.0,
+    "std": 0.0
+  },
+  "episodes": [
+    {
+      "target_success": false,
+      "distractor_success": false,
+      "language_compliant": true,
+      "min_target_gripper_dist": 0.005342889062042519
+    },
+    {
+      "target_success": false,
+      "distractor_success": false,
+      "language_compliant": true,
+      "min_target_gripper_dist": 0.023838453909032477
+    },
+    {
+      "target_success": false,
+      "distractor_success": false,
+      "language_compliant": true,
+      "min_target_gripper_dist": 0.003635452294669006
+    },
+    {
+      "target_success": false,
+      "distractor_success": false,
+      "language_compliant": true,
+      "min_target_gripper_dist": 0.005801454216345738
+    },
+    {
+      "target_success": false,
+      "distractor_success": false,
+      "language_compliant": true,
+      "min_target_gripper_dist": 0.05131089751039207
+    },
+    {
+      "target_success": false,
+      "distractor_success": false,
+      "language_compliant": true,
+      "min_target_gripper_dist": 0.005170130403212786
+    },
+    {
+      "target_success": false,
+      "distractor_success": false,
+      "language_compliant": true,
+      "min_target_gripper_dist": 0.03742088438173623
+    },
+    {
+      "target_success": false,
+      "distractor_success": false,
+      "language_compliant": true,
+      "min_target_gripper_dist": 0.024568113560550615
+    },
+    {
+      "target_success": false,
+      "distractor_success": false,
+      "language_compliant": true,
+      "min_target_gripper_dist": 0.034175759324431995
+    },
+    {
+      "target_success": false,
+      "distractor_success": false,
+      "language_compliant": true,
+      "min_target_gripper_dist": 0.020731975899787314
+    }
+  ]
+}

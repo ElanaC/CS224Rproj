@@ -17,6 +17,9 @@ class VisionOnlyWrapper(gym.Wrapper):
         low, high = self.env.action_spec
         self.action_space = spaces.Box(low=low, high=high, dtype=np.float32)
 
+    def seed(self, seed=None):
+        return [seed] if seed is not None else []
+
     def _process(self, robosuite_obs):
         rgb = np.flipud(robosuite_obs["agentview_image"])
         return self.encoder.encode_image(rgb)

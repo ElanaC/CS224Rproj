@@ -29,6 +29,14 @@ Fastest option (no CLIP, MuJoCo viewer):
 python scripts/view_env.py
 ```
 
+**Watch BC policies A and B** (loads `checkpoints/cond_a_bc.pt` and `cond_b_bc.pt`):
+
+```bash
+python scripts/view_bc.py --condition both --delay 0.03
+python scripts/view_bc.py --condition a   # vision-only
+python scripts/view_bc.py --condition b   # vision+language
+```
+
 Full pipeline smoke test (CLIP embeddings + optional SAC rewards):
 
 ```bash

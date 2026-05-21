@@ -11,6 +11,9 @@ class SACRewardWrapper(gym.Wrapper):
     def __init__(self, env):
         super().__init__(env)
 
+    def seed(self, seed=None):
+        return [seed] if seed is not None else []
+
     def step(self, action):
         obs, _reward, done, info = self.env.step(action)
         raw = get_reach_over_env(self.env)

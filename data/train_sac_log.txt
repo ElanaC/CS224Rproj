@@ -1,0 +1,80 @@
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+[robosuite WARNING] No private macro file found! (macros.py:57)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:58)
+[robosuite WARNING] To setup, run: python /opt/anaconda3/envs/cs224r-final-proj/lib/python3.14/site-packages/robosuite/scripts/setup_macros.py (macros.py:59)
+[robosuite WARNING] Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install. (__init__.py:30)
+[robosuite WARNING] Could not load the mink-based whole-body IK. Make sure you install related import properly, otherwise you will not be able to use the default IK controller setting for GR1 robot. (__init__.py:40)
+[robosuite INFO] Loading controller configuration from: /opt/anaconda3/envs/cs224r-final-proj/lib/python3.14/site-packages/robosuite/controllers/config/robots/default_panda.json (composite_controller_factory.py:121)
+/opt/anaconda3/envs/cs224r-final-proj/lib/python3.14/site-packages/torch/jit/_serialization.py:170: DeprecationWarning: `torch.jit.load` is not supported in Python 3.14+ and may break. Please switch to `torch.export`.
+  warnings.warn(
+/opt/anaconda3/envs/cs224r-final-proj/lib/python3.14/site-packages/gym/core.py:317: DeprecationWarning: [33mWARN: Initializing wrapper in old step API which returns one bool instead of two. It is recommended to set `new_step_api=True` to use new step API. This will be the default behaviour in future.[0m
+  deprecation(
+/opt/anaconda3/envs/cs224r-final-proj/lib/python3.14/site-packages/gym/spaces/box.py:128: UserWarning: [33mWARN: Box bound precision lowered by casting to float32[0m
+  logger.warn(f"Box bound precision lowered by casting to {self.dtype}")
+/opt/anaconda3/envs/cs224r-final-proj/lib/python3.14/site-packages/stable_baselines3/common/vec_env/patch_gym.py:49: UserWarning: You provided an OpenAI Gym environment. We strongly recommend transitioning to Gymnasium environments. Stable-Baselines3 is automatically wrapping your environments in a compatibility layer, which could potentially cause issues.
+  warnings.warn(
+Using cpu device
+Wrapping the env with a `Monitor` wrapper
+Wrapping the env in a DummyVecEnv.
+Initialized SAC actor/critic from checkpoints/cond_b_bc.pt
+Traceback (most recent call last):
+  File "/Users/haydenkwan/Documents/School/CS224R/CS224R_Final_Proj/train_sac.py", line 80, in <module>
+    main()
+    ~~~~^^
+  File "/Users/haydenkwan/Documents/School/CS224R/CS224R_Final_Proj/train_sac.py", line 72, in main
+    model.learn(total_timesteps=total_timesteps, callback=checkpoint_cb)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/envs/cs224r-final-proj/lib/python3.14/site-packages/stable_baselines3/sac/sac.py", line 313, in learn
+    return super().learn(
+           ~~~~~~~~~~~~~^
+        total_timesteps=total_timesteps,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        progress_bar=progress_bar,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/anaconda3/envs/cs224r-final-proj/lib/python3.14/site-packages/stable_baselines3/common/off_policy_algorithm.py", line 321, in learn
+    total_timesteps, callback = self._setup_learn(
+                                ~~~~~~~~~~~~~~~~~^
+        total_timesteps,
+        ^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        progress_bar,
+        ^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/anaconda3/envs/cs224r-final-proj/lib/python3.14/site-packages/stable_baselines3/common/off_policy_algorithm.py", line 304, in _setup_learn
+    return super()._setup_learn(
+           ~~~~~~~~~~~~~~~~~~~~^
+        total_timesteps,
+        ^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        progress_bar,
+        ^^^^^^^^^^^^^
+    )
+    ^
+  File "/opt/anaconda3/envs/cs224r-final-proj/lib/python3.14/site-packages/stable_baselines3/common/base_class.py", line 423, in _setup_learn
+    self._last_obs = self.env.reset()  # type: ignore[assignment]
+                     ~~~~~~~~~~~~~~^^
+  File "/opt/anaconda3/envs/cs224r-final-proj/lib/python3.14/site-packages/stable_baselines3/common/vec_env/dummy_vec_env.py", line 78, in reset
+    obs, self.reset_infos[env_idx] = self.envs[env_idx].reset(seed=self._seeds[env_idx], **maybe_options)
+                                     ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/envs/cs224r-final-proj/lib/python3.14/site-packages/stable_baselines3/common/monitor.py", line 83, in reset
+    return self.env.reset(**kwargs)
+           ~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/opt/anaconda3/envs/cs224r-final-proj/lib/python3.14/site-packages/shimmy/openai_gym_compatibility.py", line 227, in reset
+    self.gym_env.seed(seed)
+    ~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/anaconda3/envs/cs224r-final-proj/lib/python3.14/site-packages/gym/core.py", line 429, in seed
+    return self.env.seed(seed)
+           ~~~~~~~~~~~~~^^^^^^
+  File "/opt/anaconda3/envs/cs224r-final-proj/lib/python3.14/site-packages/gym/core.py", line 429, in seed
+    return self.env.seed(seed)
+           ~~~~~~~~~~~~~^^^^^^
+  File "/opt/anaconda3/envs/cs224r-final-proj/lib/python3.14/site-packages/gym/core.py", line 429, in seed
+    return self.env.seed(seed)
+           ~~~~~~~~~~~~~^^^^^^
+TypeError: 'int' object is not callable

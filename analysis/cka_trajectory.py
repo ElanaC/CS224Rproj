@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from clip_encoder import CLIPEncoder
 from env_factory import make_reach_over_env
+from env_utils import get_reach_over_env
 from models.policy_mlp import PolicyMLP
 
 
@@ -37,7 +38,7 @@ def linear_cka(x: np.ndarray, y: np.ndarray) -> float:
 def collect_hidden_pairs(env, model: PolicyMLP, encoder: CLIPEncoder, n_steps: int, device):
     obs = env.reset()
     h_vis_list, h_lang_list = [], []
-    instruction = getattr(env.env, "instruction", "pick up the red block")
+    instruction = get_reach_over_env(env).instruction
 
     for _ in range(n_steps):
         with torch.no_grad():

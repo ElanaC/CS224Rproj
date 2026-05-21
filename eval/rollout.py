@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from env_factory import make_reach_over_env
 from env_utils import get_reach_over_env
 from models.policy_mlp import PolicyMLP
+from wrappers.sb3_compat import SB3CompatWrapper
 
 
 def load_config(path: str = "configs/default.yaml"):
@@ -151,11 +152,15 @@ def eval_condition(
             model.to(device).eval()
             ep_result = rollout_bc(env, model, device, max_steps, threshold)
         elif condition == "c":
-            env = make_reach_over_env(
-                obs_mode="vision_lang",
-                reward_mode="sac",
-                seed=ep,
-                randomize_colors=True,
+            if not os.path.exists(sac_path):
+                raise FileNotFoundError(f"SAC checkpoint not found: {sac_path}")
+            env = SB3CompatWrapper(
+                make_reach_over_env(
+                    obs_mode="vision_lang",
+                    reward_mode="sac",
+                    seed=ep,
+                    randomize_colors=True,
+                )
             )
             ep_result = rollout_sac(env, sac_path, max_steps, threshold)
         else:
