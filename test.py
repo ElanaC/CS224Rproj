@@ -1,9 +1,7 @@
 import argparse
 
-import clip
-import torch
-from reach_over_env import ReachOverEnv
-from env_wrapper import LanguageGroundingWrapper
+from env_factory import make_reach_over_env
+from env_utils import get_reach_over_env
 
 
 def main():
@@ -13,49 +11,41 @@ def main():
         action="store_true",
         help="Show live sim window (uses OpenCV; works with `python test.py` on macOS)",
     )
+    parser.add_argument("--reward-mode", choices=["none", "sac"], default="sac")
     args = parser.parse_args()
-    print("Loading CLIP...")
-    device = "cuda" if torch.cuda.is_available() else "cpu"
-    model, preprocess = clip.load("ViT-B/32", device=device)
-    
-    print("Initializing Custom Robosuite Environment...")
-    raw_env = ReachOverEnv(
-        robots="Panda",
-        has_renderer=args.render,
-        has_offscreen_renderer=True,  # Required for CLIP camera images
-        use_camera_obs=True,
-        camera_names="agentview",
-        control_freq=20,
-        # Avoid mjviewer on macOS (requires mjpython + main-thread GLFW window).
-        renderer="mujoco" if args.render else "mjviewer",
-        render_camera="agentview",
+
+    print("Initializing reach-over environment pipeline...")
+    env = make_reach_over_env(
+        render=args.render,
+        obs_mode="vision_lang",
+        reward_mode=args.reward_mode,
+        seed=0,
+        randomize_colors=False,
+        target_color="red",
+        distractor_color="blue",
     )
-    
-    # Wrap it up
-    instruction = "pick up the red block"
-    env = LanguageGroundingWrapper(raw_env, model, preprocess, instruction)
-    
+
+    raw_env = get_reach_over_env(env)
+
     print("Running a single test episode...")
     obs = env.reset()
-    print(f"Success! Initialized observation vector with shape: {obs.shape}")
-    
-    for step in range(50):
-        # Take a random exploratory action
-        random_action = env.action_space.sample()
-        obs, reward, done, info = env.step(random_action)
+    print(f"Observation shape: {obs.shape}")
+    print(f"Instruction: {raw_env.instruction}")
 
+    for step in range(50):
+        action = env.action_space.sample()
+        obs, reward, done, info = env.step(action)
         if args.render:
             raw_env.render()
-
         if reward != 0.0:
-            print(f"Step {step}: Reward triggered! Value: {reward}")
-            
+            print(f"Step {step}: reward={reward}")
         if done:
-            print("Episode completed.")
+            print("Episode completed.", info)
             break
-            
+
     env.close()
-    print("Pipeline sanity check completely passed.")
+    print("Pipeline sanity check passed.")
+
 
 if __name__ == "__main__":
     main()

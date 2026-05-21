@@ -1,0 +1,131 @@
+"""
+Scripted reach-over expert for demo collection.
+Uses delta OSC_POSE actions (7-dim): 6 EE deltas + gripper.
+"""
+
+from __future__ import annotations
+
+import enum
+
+import numpy as np
+
+
+class Phase(enum.Enum):
+    APPROACH_DISTRACTOR = 0
+    CLEAR_DISTRACTOR = 1
+    APPROACH_TARGET = 2
+    DESCEND_TARGET = 3
+    GRASP = 4
+    LIFT = 5
+    DONE = 6
+
+
+class ReachOverOracle:
+    def __init__(
+        self,
+        pos_gain: float = 4.0,
+        max_delta: float = 1.0,
+        gripper_open: float = -1.0,
+        gripper_close: float = 1.0,
+        hover_height: float = 0.12,
+        grasp_height: float = 0.025,
+        lift_height: float = 0.18,
+        xy_threshold: float = 0.025,
+        z_threshold: float = 0.02,
+    ):
+        self.pos_gain = pos_gain
+        self.max_delta = max_delta
+        self.gripper_open = gripper_open
+        self.gripper_close = gripper_close
+        self.hover_height = hover_height
+        self.grasp_height = grasp_height
+        self.lift_height = lift_height
+        self.xy_threshold = xy_threshold
+        self.z_threshold = z_threshold
+        self.phase = Phase.APPROACH_DISTRACTOR
+        self._phase_steps = 0
+        self._grasp_steps = 0
+
+    def reset(self):
+        self.phase = Phase.APPROACH_DISTRACTOR
+        self._phase_steps = 0
+        self._grasp_steps = 0
+
+    def _delta_move(self, current: np.ndarray, target: np.ndarray) -> np.ndarray:
+        delta = target - current
+        delta[3:6] = 0.0
+        action = np.zeros(7, dtype=np.float32)
+        scaled = np.clip(self.pos_gain * delta[:3], -self.max_delta, self.max_delta)
+        action[:3] = scaled
+        return action
+
+    def _at_waypoint(self, current: np.ndarray, target: np.ndarray) -> bool:
+        xy_ok = np.linalg.norm(current[:2] - target[:2]) < self.xy_threshold
+        z_ok = abs(current[2] - target[2]) < self.z_threshold
+        return xy_ok and z_ok
+
+    def get_action(self, env) -> np.ndarray:
+        if env._check_success():
+            self.phase = Phase.DONE
+
+        positions = env.get_object_positions()
+        distractor = positions["distractor"]
+        target = positions["target"]
+        eef = env.get_gripper_position()
+        table_z = env.model.mujoco_arena.table_offset[2]
+
+        action = np.zeros(7, dtype=np.float32)
+        action[6] = self.gripper_open
+
+        if self.phase == Phase.APPROACH_DISTRACTOR:
+            waypoint = distractor.copy()
+            waypoint[2] = table_z + self.hover_height
+            action = self._delta_move(eef, waypoint)
+            if self._at_waypoint(eef, waypoint):
+                self.phase = Phase.CLEAR_DISTRACTOR
+                self._phase_steps = 0
+
+        elif self.phase == Phase.CLEAR_DISTRACTOR:
+            # Move past distractor toward target side (more negative y in robosuite table frame)
+            waypoint = distractor.copy()
+            waypoint[1] = (distractor[1] + target[1]) / 2.0
+            waypoint[2] = table_z + self.hover_height
+            action = self._delta_move(eef, waypoint)
+            if self._at_waypoint(eef, waypoint) or self._phase_steps > 80:
+                self.phase = Phase.APPROACH_TARGET
+                self._phase_steps = 0
+            self._phase_steps += 1
+
+        elif self.phase == Phase.APPROACH_TARGET:
+            waypoint = target.copy()
+            waypoint[2] = table_z + self.hover_height
+            action = self._delta_move(eef, waypoint)
+            if self._at_waypoint(eef, waypoint):
+                self.phase = Phase.DESCEND_TARGET
+
+        elif self.phase == Phase.DESCEND_TARGET:
+            waypoint = target.copy()
+            waypoint[2] = table_z + self.grasp_height
+            action = self._delta_move(eef, waypoint)
+            if self._at_waypoint(eef, waypoint):
+                self.phase = Phase.GRASP
+                self._grasp_steps = 0
+
+        elif self.phase == Phase.GRASP:
+            action[6] = self.gripper_close
+            self._grasp_steps += 1
+            if self._grasp_steps > 25:
+                self.phase = Phase.LIFT
+
+        elif self.phase == Phase.LIFT:
+            waypoint = target.copy()
+            waypoint[2] = table_z + self.lift_height
+            action = self._delta_move(eef, waypoint)
+            action[6] = self.gripper_close
+            if env._check_success() or self._at_waypoint(eef, waypoint):
+                self.phase = Phase.DONE
+
+        elif self.phase == Phase.DONE:
+            action[6] = self.gripper_close
+
+        return action

@@ -1,0 +1,26 @@
+# Episode splits for BC training and transfer evaluation.
+# Color pair format: [target_color, distractor_color]
+
+train_pairs:
+  - [red, blue]
+  - [red, green]
+  - [red, yellow]
+  - [green, blue]
+  - [green, red]
+  - [blue, red]
+  - [blue, green]
+  - [yellow, blue]
+  - [yellow, red]
+
+val_pairs:
+  - [green, yellow]
+  - [blue, yellow]
+
+# Held-out for transfer eval (not seen during BC)
+novel_pairs:
+  - [yellow, green]
+  - [red, blue]  # duplicate layout ok with different seeds
+
+n_train_episodes: 180
+n_val_episodes: 20
+n_collect_episodes: 200

@@ -6,11 +6,21 @@ from robosuite.models.objects import BoxObject
 from robosuite.models.tasks import ManipulationTask
 from robosuite.utils.placement_samplers import SequentialCompositeSampler, UniformRandomSampler
 
+# objects[0] = distractor (nearer robot), objects[1] = target (farther)
+COLOR_PALETTE = {
+    "red": [1.0, 0.0, 0.0, 1.0],
+    "green": [0.0, 1.0, 0.0, 1.0],
+    "blue": [0.0, 0.0, 1.0, 1.0],
+    "yellow": [1.0, 1.0, 0.0, 1.0],
+}
+
+LIFT_THRESHOLD = 0.04
+
 
 class ReachOverEnv(ManipulationEnv):
     """
-    Reach-over manipulation task with a blue distractor block in front of the robot
-    and a red target block behind it.
+    Reach-over manipulation: distractor block between robot and target block.
+    Language identifies the target color; reaching over the distractor is required.
     """
 
     def __init__(
@@ -46,6 +56,9 @@ class ReachOverEnv(ManipulationEnv):
         renderer="mjviewer",
         renderer_config=None,
         seed=None,
+        randomize_colors=True,
+        target_color=None,
+        distractor_color=None,
     ):
         self.table_full_size = table_full_size
         self.table_friction = table_friction
@@ -53,6 +66,13 @@ class ReachOverEnv(ManipulationEnv):
         self.reward_scale = reward_scale
         self.reward_shaping = reward_shaping
         self.use_object_obs = use_object_obs
+        self.randomize_colors = randomize_colors
+        self._fixed_target_color = target_color
+        self._fixed_distractor_color = distractor_color
+
+        self.target_color_name = "red"
+        self.distractor_color_name = "blue"
+        self.instruction = "pick up the red block"
 
         super().__init__(
             robots=robots,
@@ -103,16 +123,17 @@ class ReachOverEnv(ManipulationEnv):
             name="distractor",
             size_min=[0.02, 0.02, 0.02],
             size_max=[0.02, 0.02, 0.02],
-            rgba=[0, 0, 1, 1],
+            rgba=COLOR_PALETTE["blue"],
             rng=self.rng,
         )
         self.target = BoxObject(
             name="target",
             size_min=[0.02, 0.02, 0.02],
             size_max=[0.02, 0.02, 0.02],
-            rgba=[1, 0, 0, 1],
+            rgba=COLOR_PALETTE["red"],
             rng=self.rng,
         )
+        # Order matters: index 0 = distractor, index 1 = target
         self.objects = [self.distractor, self.target]
 
         self.placement_initializer = SequentialCompositeSampler(name="ObjectSampler")
@@ -158,8 +179,39 @@ class ReachOverEnv(ManipulationEnv):
         self.distractor_body_id = self.sim.model.body_name2id(self.distractor.root_body)
         self.target_body_id = self.sim.model.body_name2id(self.target.root_body)
 
+    def _sample_colors(self):
+        colors = list(COLOR_PALETTE.keys())
+        if self._fixed_target_color is not None:
+            target = self._fixed_target_color
+        elif self.randomize_colors:
+            target = self.rng.choice(colors)
+        else:
+            target = "red"
+
+        remaining = [c for c in colors if c != target]
+        if self._fixed_distractor_color is not None:
+            distractor = self._fixed_distractor_color
+        elif self.randomize_colors:
+            distractor = self.rng.choice(remaining)
+        else:
+            distractor = "blue"
+
+        return target, distractor
+
+    def _set_object_color(self, obj, color_name):
+        rgba = np.array(COLOR_PALETTE[color_name], dtype=np.float64)
+        geom_names = list(obj.visual_geoms) + list(obj.contact_geoms)
+        for geom_name in dict.fromkeys(geom_names):
+            gid = self.sim.model.geom_name2id(geom_name)
+            self.sim.model.geom_rgba[gid] = rgba
+
     def _reset_internal(self):
         super()._reset_internal()
+
+        self.target_color_name, self.distractor_color_name = self._sample_colors()
+        self.instruction = f"pick up the {self.target_color_name} block"
+        self._set_object_color(self.target, self.target_color_name)
+        self._set_object_color(self.distractor, self.distractor_color_name)
 
         if not self.deterministic_reset:
             object_placements = self.placement_initializer.sample()
@@ -168,7 +220,27 @@ class ReachOverEnv(ManipulationEnv):
                     obj.joints[0], np.concatenate([np.array(obj_pos), np.array(obj_quat)])
                 )
 
-    def _check_success(self):
-        target_height = self.sim.data.body_xpos[self.target_body_id][2]
+    def _object_lifted(self, body_id):
+        height = self.sim.data.body_xpos[body_id][2]
         table_height = self.model.mujoco_arena.table_offset[2]
-        return target_height > table_height + 0.04
+        return height > table_height + LIFT_THRESHOLD
+
+    def _check_success(self):
+        return self._object_lifted(self.target_body_id)
+
+    def _check_distractor_success(self):
+        return self._object_lifted(self.distractor_body_id)
+
+    def get_object_positions(self):
+        return {
+            "distractor": np.array(self.sim.data.body_xpos[self.distractor_body_id]),
+            "target": np.array(self.sim.data.body_xpos[self.target_body_id]),
+        }
+
+    def get_gripper_position(self):
+        site_id = self.robots[0].eef_site_id
+        if isinstance(site_id, dict):
+            site_id = next(iter(site_id.values()))
+        elif isinstance(site_id, str):
+            site_id = self.sim.model.site_name2id(site_id)
+        return np.array(self.sim.data.site_xpos[int(site_id)])
