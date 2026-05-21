@@ -5,8 +5,11 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
 
 import yaml
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stable_baselines3 import SAC
 from stable_baselines3.common.callbacks import CheckpointCallback
 

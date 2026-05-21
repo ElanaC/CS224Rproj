@@ -21,8 +21,9 @@ def get_clip_encoder() -> CLIPEncoder:
 
 
 def _controller_config():
-    # BASIC composite uses OSC_POSE (6D delta) + gripper (1D) => 7-dim action vector.
-    return load_composite_controller_config(controller="BASIC")
+    # Panda default: OSC_POSE (6D delta) + gripper (1D) => 7-dim action vector.
+    # Use robot-specific config (not generic BASIC) to avoid warnings for left/torso/head/base/legs.
+    return load_composite_controller_config(robot="Panda")
 
 
 def make_raw_env(

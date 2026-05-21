@@ -19,6 +19,12 @@ eval:
 
 oracle:
   max_steps: 500
-  pos_gain: 4.0
+  pos_gain: 8.0
   gripper_open: -1.0
   gripper_close: 1.0
+
+# Use for quick end-to-end smoke test: train_sac.py --config configs/quick.yaml
+quick:
+  bc_epochs: 20
+  sac_timesteps: 25000
+  sac_checkpoint_freq: 12500

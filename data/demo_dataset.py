@@ -27,33 +27,44 @@ class ExpertDemoDataset(Dataset):
         paths = sorted(glob.glob(os.path.join(demo_dir, "episode_*.h5")))
         if episode_indices is not None:
             paths = [paths[i] for i in episode_indices if i < len(paths)]
-        self.paths = paths
-        self.samples: list[tuple[int, int]] = []
-        self._index_episodes()
-
-    def _index_episodes(self):
-        for ep_idx, path in enumerate(self.paths):
+        # Prefer successful expert trajectories only
+        successful = []
+        for path in paths:
             with h5py.File(path, "r") as f:
-                n_steps = f["actions"].shape[0]
-            for t in range(n_steps):
-                self.samples.append((ep_idx, t))
+                if int(f.attrs.get("success", 0)) == 1:
+                    successful.append(path)
+        self.paths = successful if successful else paths
+        if not self.paths:
+            raise FileNotFoundError(f"No demos found in {demo_dir}")
+        self._obs_cache: list[np.ndarray] = []
+        self._action_cache: list[np.ndarray] = []
+        self._build_cache()
+
+    def _build_cache(self):
+        from tqdm import tqdm
+
+        for path in tqdm(self.paths, desc=f"Encoding demos ({self.condition})"):
+            with h5py.File(path, "r") as f:
+                images = f["images"]
+                actions = f["actions"][:]
+                instruction = f.attrs["instruction"]
+                z_lang = None
+                if self.condition == "vision_lang":
+                    z_lang = self.encoder.encode_text(instruction)
+                for t in range(len(actions)):
+                    if self.condition == "vision":
+                        obs = self.encoder.encode_image(images[t])
+                    else:
+                        z_vis = self.encoder.encode_image(images[t])
+                        obs = np.concatenate([z_vis, z_lang])
+                    self._obs_cache.append(obs.astype(np.float32))
+                    self._action_cache.append(actions[t].astype(np.float32))
 
     def __len__(self):
-        return len(self.samples)
+        return len(self._obs_cache)
 
     def __getitem__(self, idx: int):
-        ep_idx, t = self.samples[idx]
-        path = self.paths[ep_idx]
-        with h5py.File(path, "r") as f:
-            image = f["images"][t]
-            action = f["actions"][t]
-            instruction = f.attrs["instruction"]
-
-        if self.condition == "vision":
-            obs = self.encoder.encode_image(image)
-        else:
-            z_vis = self.encoder.encode_image(image)
-            z_lang = self.encoder.encode_text(instruction)
-            obs = np.concatenate([z_vis, z_lang])
-
-        return torch.from_numpy(obs).float(), torch.from_numpy(action).float()
+        return (
+            torch.from_numpy(self._obs_cache[idx]),
+            torch.from_numpy(self._action_cache[idx]),
+        )

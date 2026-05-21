@@ -73,6 +73,11 @@ def main():
     parser.add_argument("--out-dir", type=str, default="data/expert_demos")
     parser.add_argument("--splits", type=str, default="configs/splits.yaml")
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument(
+        "--only-successful",
+        action="store_true",
+        help="Re-roll failed episodes until n successful demos are saved",
+    )
     args = parser.parse_args()
 
     splits = load_splits(args.splits)
@@ -80,8 +85,12 @@ def main():
 
     oracle = ReachOverOracle()
     successes = 0
+    saved = 0
+    attempt = 0
+    pbar = tqdm(total=args.n_episodes, desc="Collecting demos")
 
-    for ep in tqdm(range(args.n_episodes), desc="Collecting demos"):
+    while saved < args.n_episodes:
+        ep = attempt
         target_color, distractor_color = episode_color_pair(ep, splits)
         env = make_raw_env(
             seed=args.seed + ep,
@@ -91,19 +100,33 @@ def main():
         )
         try:
             traj = collect_episode(env, oracle, args.max_steps)
+            if args.only_successful and not traj["success"]:
+                attempt += 1
+                continue
             successes += int(traj["success"])
-            out_path = os.path.join(args.out_dir, f"episode_{ep:04d}.h5")
+            out_path = os.path.join(args.out_dir, f"episode_{saved:04d}.h5")
             with h5py.File(out_path, "w") as f:
                 for key, val in traj.items():
                     if isinstance(val, str):
                         f.attrs[key] = val
+                    elif isinstance(val, (bool, np.bool_)):
+                        f.attrs[key] = int(val)
+                    elif np.ndim(val) == 0:
+                        f.attrs[key] = val.item() if hasattr(val, "item") else val
                     else:
                         f.create_dataset(key, data=val, compression="gzip")
+            saved += 1
+            pbar.update(1)
         finally:
             env.close()
+        attempt += 1
+        if attempt > args.n_episodes * 5 and saved < args.n_episodes:
+            print("Too many failed attempts; stopping early.")
+            break
 
-    rate = successes / max(args.n_episodes, 1)
-    print(f"Collected {args.n_episodes} episodes. Success rate: {rate:.1%} ({successes}/{args.n_episodes})")
+    pbar.close()
+    rate = successes / max(saved, 1)
+    print(f"Saved {saved} episodes. Success rate: {rate:.1%} ({successes}/{saved})")
     if rate < 0.5:
         print("Warning: oracle success rate is low; tune experts/reach_over_oracle.py before BC.")
 

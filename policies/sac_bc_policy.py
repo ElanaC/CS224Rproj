@@ -13,11 +13,15 @@ class SACBCPolicy(ActorCriticPolicy):
     """Actor and critic MLPs with architecture 1024 -> 512 -> 256 -> 7."""
 
     def __init__(self, *args, bc_checkpoint: str | None = None, **kwargs):
+        self._bc_checkpoint = bc_checkpoint
         kwargs.setdefault("net_arch", dict(pi=[512, 256], vf=[512, 256]))
         kwargs.setdefault("activation_fn", nn.ReLU)
         super().__init__(*args, **kwargs)
-        if bc_checkpoint:
-            self._load_bc_weights(bc_checkpoint)
+
+    def _build(self, lr_schedule) -> None:
+        super()._build(lr_schedule)
+        if self._bc_checkpoint:
+            self._load_bc_weights(self._bc_checkpoint)
 
     def _load_bc_weights(self, path: str):
         bc_model, _payload = PolicyMLP.load(path, map_location="cpu")

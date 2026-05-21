@@ -119,17 +119,19 @@ class ReachOverEnv(ManipulationEnv):
         )
         mujoco_arena.set_origin([0, 0, 0])
 
+        # Half-sizes 0.015 m => 3 cm cubes (easier for Panda parallel-jaw gripper)
+        block_half = [0.015, 0.015, 0.015]
         self.distractor = BoxObject(
             name="distractor",
-            size_min=[0.02, 0.02, 0.02],
-            size_max=[0.02, 0.02, 0.02],
+            size_min=block_half,
+            size_max=block_half,
             rgba=COLOR_PALETTE["blue"],
             rng=self.rng,
         )
         self.target = BoxObject(
             name="target",
-            size_min=[0.02, 0.02, 0.02],
-            size_max=[0.02, 0.02, 0.02],
+            size_min=block_half,
+            size_max=block_half,
             rgba=COLOR_PALETTE["red"],
             rng=self.rng,
         )

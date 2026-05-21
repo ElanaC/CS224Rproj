@@ -16,6 +16,7 @@ from stable_baselines3 import SAC
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from env_factory import make_reach_over_env
+from env_utils import get_reach_over_env
 from models.policy_mlp import PolicyMLP
 
 
@@ -24,19 +25,9 @@ def load_config(path: str = "configs/default.yaml"):
         return yaml.safe_load(f)
 
 
-def _get_raw_env(env):
-    raw = env
-    while hasattr(raw, "env"):
-        nxt = raw.env
-        if nxt is raw:
-            break
-        raw = nxt
-    return raw
-
-
 def rollout_bc(env, model: PolicyMLP, device: torch.device, max_steps: int, threshold: float):
     obs = env.reset()
-    raw = _get_raw_env(env)
+    raw = get_reach_over_env(env)
     distractor_lifted = False
     target_success = False
     min_target_dist = float("inf")
@@ -73,7 +64,7 @@ def rollout_bc(env, model: PolicyMLP, device: torch.device, max_steps: int, thre
 def rollout_sac(env, model_path: str, max_steps: int, threshold: float):
     model = SAC.load(model_path)
     obs = env.reset()
-    raw = _get_raw_env(env)
+    raw = get_reach_over_env(env)
     distractor_lifted = False
     target_success = False
     min_target_dist = float("inf")

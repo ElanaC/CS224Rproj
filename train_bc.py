@@ -5,8 +5,11 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
 
 import torch
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import torch.nn.functional as F
 import yaml
 from torch.utils.data import DataLoader, random_split
@@ -82,9 +85,12 @@ def main():
     parser.add_argument("--demo-dir", type=str, default="data/expert_demos")
     parser.add_argument("--config", type=str, default="configs/default.yaml")
     parser.add_argument("--out-dir", type=str, default="checkpoints")
+    parser.add_argument("--epochs", type=int, default=None)
     args = parser.parse_args()
 
     cfg = load_config(args.config)["bc"]
+    if args.epochs is not None:
+        cfg["epochs"] = args.epochs
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     if args.condition in ("vision", "both"):
