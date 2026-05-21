@@ -1,0 +1,18 @@
+# Core ML (CLIP + embeddings)
+torch>=2.0.0
+torchvision>=0.15.0
+
+# OpenAI CLIP
+ftfy
+regex
+tqdm
+git+https://github.com/openai/CLIP.git
+
+# Robosuite simulation
+robosuite>=1.5.0
+mujoco>=3.3.0
+
+# Environment wrapper
+gym<0.26
+numpy>=1.21.0
+Pillow>=9.0.0
