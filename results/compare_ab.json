@@ -1,6 +1,6 @@
 {
   "a": {
-    "n_episodes": 20,
+    "n_episodes": 50,
     "task_success_rate": {
       "mean": 0.0,
       "std": 0.0
@@ -18,126 +18,306 @@
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.000715831075774142
+        "min_target_gripper_dist": 0.006634791215248364
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.04172695162555451
+        "min_target_gripper_dist": 0.03937631672316911
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.040625181055986746
+        "min_target_gripper_dist": 0.04355227176192827
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.01565964309779623
+        "min_target_gripper_dist": 0.012610493169832458
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.007092715009767072
+        "min_target_gripper_dist": 0.006601353486300191
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.007753601203758083
+        "min_target_gripper_dist": 0.008392781526916446
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.03672319574338107
+        "min_target_gripper_dist": 0.042784851058758545
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.024827685123552434
+        "min_target_gripper_dist": 0.03640256309785899
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.027422123923826994
+        "min_target_gripper_dist": 0.004947361998129713
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.04492280423313975
+        "min_target_gripper_dist": 0.036269060246285234
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.057944856352202895
+        "min_target_gripper_dist": 0.024363544514955936
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.011188630534424015
+        "min_target_gripper_dist": 0.015471740965825494
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.010652526481017482
+        "min_target_gripper_dist": 0.007877021969304019
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.024964408500858407
+        "min_target_gripper_dist": 0.012028344493293387
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.05943516197486739
+        "min_target_gripper_dist": 0.05476267193259633
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.020872264297771368
+        "min_target_gripper_dist": 0.0015501253170012897
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.06039272112357904
+        "min_target_gripper_dist": 0.05386999006882881
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.05060464531307587
+        "min_target_gripper_dist": 0.04486682425509872
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.02400880465789927
+        "min_target_gripper_dist": 0.005837718809299405
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.03301444864102365
+        "min_target_gripper_dist": 0.03516824994948415
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.012720137705001544
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.004984595562335111
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.023674625239026595
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.025954735335931078
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.04370559470751304
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.01332479819191208
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.0484398483105483
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.042778221697054725
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.032761177732605895
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.012700038641797381
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.004130164210062955
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.00620409776396423
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.003658696228279141
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.006002687502681087
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.0016160702521969632
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.010919122387568926
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.026274249339438786
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.03262065054593748
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.029056866280216975
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.004696301490168424
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.004041568842567852
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.01895041777490068
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.02555284193383572
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.008351471928157163
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.007354851817561436
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.03144723195168995
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.058216023176738116
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.06463786904057668
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.017982922014032406
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.02059467762124305
       }
     ]
   },
   "b": {
-    "n_episodes": 20,
+    "n_episodes": 50,
     "task_success_rate": {
       "mean": 0.0,
       "std": 0.0
@@ -155,121 +335,301 @@
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.0022321414931809444
+        "min_target_gripper_dist": 0.008673785383906911
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.03643136987304024
+        "min_target_gripper_dist": 0.029809301111497
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.03522676580459576
+        "min_target_gripper_dist": 0.0348074658832443
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.014702209270964295
+        "min_target_gripper_dist": 0.011474065297738034
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.011586595102543652
+        "min_target_gripper_dist": 0.013353682653861713
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.012339175534137098
+        "min_target_gripper_dist": 0.015027515599404483
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.03278611012373926
+        "min_target_gripper_dist": 0.02716791181961123
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.022705945941553528
+        "min_target_gripper_dist": 0.026036107314598846
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.034874467373342224
+        "min_target_gripper_dist": 0.03534472547006063
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.040762755651227216
+        "min_target_gripper_dist": 0.04551441758433714
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.06043170533701267
+        "min_target_gripper_dist": 0.06386362551607828
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.01609952544985567
+        "min_target_gripper_dist": 0.0157095388829266
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.022231463423294868
+        "min_target_gripper_dist": 0.026272846649829002
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.025417385859409943
+        "min_target_gripper_dist": 0.02755311203887744
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.05649551671380492
+        "min_target_gripper_dist": 0.04442563084694142
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.019721618580764943
+        "min_target_gripper_dist": 0.021684289886819943
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.058359803945184426
+        "min_target_gripper_dist": 0.04508319739765198
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.0547066583866178
+        "min_target_gripper_dist": 0.04246972995918597
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.02604167042345573
+        "min_target_gripper_dist": 0.007131314602003025
       },
       {
         "target_success": false,
         "distractor_success": false,
         "language_compliant": true,
-        "min_target_gripper_dist": 0.0178962587231006
+        "min_target_gripper_dist": 0.029232170774359342
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.008628197985532753
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.004829566333198172
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.016276526980272755
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.032072178049939275
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.04125775193789164
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.029245544933494835
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.03559428825235724
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.036349910799137936
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.03698177853889376
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.02022539259624038
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.02678695046495952
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.0035067647916992555
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.0005126905038649816
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.0073467686259066625
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.012829342883067411
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.0145598193323279
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.022461462960949374
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.02910658595469719
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.03600761136590505
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.022325878831239175
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.04274612689893687
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.024573502886804693
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.040964573188865226
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.0015445834687800573
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.0032823994707734815
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.022224829236627365
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.0571841016776606
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.06171048156214133
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.013818653303956843
+      },
+      {
+        "target_success": false,
+        "distractor_success": false,
+        "language_compliant": true,
+        "min_target_gripper_dist": 0.005812439783390711
       }
     ]
   }

@@ -6,19 +6,18 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import sys
 
 import numpy as np
 import torch
 import yaml
 from stable_baselines3 import SAC
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from env_factory import make_reach_over_env
-from env_utils import get_reach_over_env
-from models.policy_mlp import PolicyMLP
-from wrappers.sb3_compat import SB3CompatWrapper
+
+from env.factory import make_reach_over_env
+from env.utils import get_reach_over_env
+from policy.mlp import PolicyMLP
+from env.wrappers.sb3_compat import SB3CompatWrapper
 
 
 def load_config(path: str = "configs/default.yaml"):
