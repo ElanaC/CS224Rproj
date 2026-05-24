@@ -15,7 +15,11 @@ sac:
 
 eval:
   n_episodes: 50
-  compliance_dist_threshold: 0.12
+  # BC partial success: gripper within this xy distance (m) of the target block
+  target_reach_threshold: 0.12
+  # B/C only: loose behavioral check (near instructed block, no distractor lift)
+  # Does NOT prove the policy used the text embedding — see prefers_instructed_block
+  instruction_following_threshold: 0.12
 
 oracle:
   max_steps: 500

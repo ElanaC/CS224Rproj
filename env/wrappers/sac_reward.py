@@ -32,6 +32,6 @@ class SACRewardWrapper(gym.Wrapper):
         info = dict(info)
         info["target_success"] = target_picked
         info["distractor_success"] = distractor_picked
-        info["language_compliant"] = not distractor_picked
+        info["instruction_following"] = not distractor_picked
 
         return obs, custom_reward, done, info

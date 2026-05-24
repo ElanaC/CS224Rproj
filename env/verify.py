@@ -56,7 +56,7 @@ def check_wrappers():
     assert obs_c.shape == (1024,)
     _, reward, done, info = env_c.step(env_c.action_space.sample())
     assert reward == 0.0
-    assert "language_compliant" in info
+    assert "instruction_following" in info
     env_c.close()
     print("wrappers A/B/C: OK")
 

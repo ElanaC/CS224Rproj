@@ -15,4 +15,5 @@ sac:
 
 eval:
   n_episodes: 20
-  compliance_dist_threshold: 0.12
+  target_reach_threshold: 0.12
+  instruction_following_threshold: 0.12
