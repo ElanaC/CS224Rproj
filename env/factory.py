@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 from robosuite.controllers import load_composite_controller_config
 
 from env.reach_over_env import ReachOverEnv
@@ -24,6 +26,13 @@ def _controller_config():
     return load_composite_controller_config(robot="Panda")
 
 
+def _offscreen_render_gpu_id() -> int:
+    """GPU EGL device for offscreen sim; -1 for osmesa/glx/xvfb (CPU software path)."""
+    if os.environ.get("MUJOCO_GL", "").lower() == "egl":
+        return int(os.environ.get("MUJOCO_EGL_DEVICE_ID", "0"))
+    return -1
+
+
 def make_raw_env(
     *,
     render: bool = False,
@@ -31,6 +40,7 @@ def make_raw_env(
     randomize_colors: bool = True,
     target_color: str | None = None,
     distractor_color: str | None = None,
+    randomize_layout: bool = True,
     horizon: int = 1000,
 ):
     return ReachOverEnv(
@@ -41,12 +51,15 @@ def make_raw_env(
         use_camera_obs=True,
         camera_names="agentview",
         control_freq=20,
-        renderer="mujoco" if render else "mjviewer",
+        # mjviewer segfaults on headless cloud; mujoco handles offscreen + local window.
+        renderer="mujoco",
+        render_gpu_device_id=_offscreen_render_gpu_id() if not render else -1,
         render_camera="agentview",
         seed=seed,
         randomize_colors=randomize_colors,
         target_color=target_color,
         distractor_color=distractor_color,
+        randomize_layout=randomize_layout,
         horizon=horizon,
     )
 
@@ -61,11 +74,14 @@ def make_reach_over_env(
     randomize_colors: bool = True,
     target_color: str | None = None,
     distractor_color: str | None = None,
+    randomize_layout: bool = True,
     horizon: int = 1000,
+    sac_reward: dict | None = None,
 ):
     """
     obs_mode: 'vision' (512-dim) | 'vision_lang' (1024-dim) | 'raw' (robosuite dict)
     reward_mode: 'none' | 'sac'
+    sac_reward: kwargs for SACRewardWrapper (from configs/default.yaml sac.reward)
     """
     env = make_raw_env(
         render=render,
@@ -73,6 +89,7 @@ def make_reach_over_env(
         randomize_colors=randomize_colors,
         target_color=target_color,
         distractor_color=distractor_color,
+        randomize_layout=randomize_layout,
         horizon=horizon,
     )
 
@@ -92,7 +109,7 @@ def make_reach_over_env(
     if reward_mode == "sac":
         from env.wrappers.sac_reward import SACRewardWrapper
 
-        wrapped = SACRewardWrapper(wrapped)
+        wrapped = SACRewardWrapper(wrapped, **(sac_reward or {}))
     elif reward_mode != "none":
         raise ValueError(f"Unknown reward_mode: {reward_mode}")
 

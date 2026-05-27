@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
+from pathlib import Path
 
 import torch
 import torch.nn.functional as F
@@ -84,7 +86,52 @@ def main():
     parser.add_argument("--config", type=str, default="configs/default.yaml")
     parser.add_argument("--out-dir", type=str, default="checkpoints")
     parser.add_argument("--epochs", type=int, default=None)
+    parser.add_argument(
+        "--log-file",
+        type=str,
+        default="data/train_bc_log.txt",
+        help="Append training log here (overwritten each run unless --append-log)",
+    )
+    parser.add_argument(
+        "--append-log",
+        action="store_true",
+        help="Append to log-file instead of replacing it",
+    )
+    parser.add_argument(
+        "--replace",
+        action="store_true",
+        help="Delete existing BC checkpoints in out-dir before training",
+    )
     args = parser.parse_args()
+
+    if args.replace and os.path.isdir(args.out_dir):
+        for name in ("cond_a_bc.pt", "cond_b_bc.pt"):
+            path = os.path.join(args.out_dir, name)
+            if os.path.isfile(path):
+                print(f"Removing old checkpoint {path}")
+                os.remove(path)
+
+    log_path = Path(args.log_file)
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    log_mode = "a" if args.append_log else "w"
+    log_f = open(log_path, log_mode, encoding="utf-8")
+
+    class Tee:
+        def __init__(self, *streams):
+            self.streams = streams
+
+        def write(self, data):
+            for s in self.streams:
+                s.write(data)
+                s.flush()
+
+        def flush(self):
+            for s in self.streams:
+                s.flush()
+
+    sys.stdout = Tee(sys.__stdout__, log_f)
+    if not args.append_log:
+        print(f"# BC training log — overwrites {log_path}")
 
     cfg = load_config(args.config)["bc"]
     if args.epochs is not None:

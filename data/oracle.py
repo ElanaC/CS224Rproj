@@ -47,12 +47,23 @@ class ReachOverOracle:
         self._phase_steps = 0
         self._grasp_steps = 0
         self._open_steps = 0
+        self._layout_initialized = False
 
     def reset(self):
         self.phase = Phase.APPROACH_DISTRACTOR
         self._phase_steps = 0
         self._grasp_steps = 0
         self._open_steps = 0
+        self._layout_initialized = False
+
+    def _init_phase_for_layout(self, env):
+        positions = env.get_object_positions()
+        target = positions["target"]
+        distractor = positions["distractor"]
+        target_is_far = float(target[1]) < float(distractor[1])
+        self.phase = Phase.APPROACH_DISTRACTOR if target_is_far else Phase.APPROACH_TARGET
+        self._phase_steps = 0
+        self._layout_initialized = True
 
     def _delta_move(
         self, current: np.ndarray, target: np.ndarray, gripper: float | None = None
@@ -72,6 +83,9 @@ class ReachOverOracle:
         return xy_ok and z_ok
 
     def get_action(self, env) -> np.ndarray:
+        if not self._layout_initialized:
+            self._init_phase_for_layout(env)
+
         if env._check_success():
             self.phase = Phase.DONE
 

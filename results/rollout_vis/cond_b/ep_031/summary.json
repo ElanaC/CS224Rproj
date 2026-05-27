@@ -1,0 +1,14 @@
+{
+  "condition": "b",
+  "seed": 31,
+  "instruction": "pick up the red block",
+  "target_color": "red",
+  "distractor_color": "green",
+  "target_success": false,
+  "distractor_success": false,
+  "min_dist_target_xy_m": 0.008987440429603678,
+  "min_dist_step": 65,
+  "n_steps": 500,
+  "final_gripper_cmd": 1.0067323446273804,
+  "mean_gripper_cmd_last_50": 1.0059544324874878
+}

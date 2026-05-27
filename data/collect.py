@@ -5,6 +5,9 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
+import sys
+from pathlib import Path
 
 import h5py
 import numpy as np
@@ -61,6 +64,7 @@ def collect_episode(env, oracle: ReachOverOracle, max_steps: int):
         "instruction": env.instruction,
         "target_color": env.target_color_name,
         "distractor_color": env.distractor_color_name,
+        "target_is_far": bool(env.target_is_far),
         "success": success,
     }
 
@@ -77,10 +81,52 @@ def main():
         action="store_true",
         help="Re-roll failed episodes until n successful demos are saved",
     )
+    parser.add_argument(
+        "--replace",
+        action="store_true",
+        help="Delete out-dir first so new demos replace old ones",
+    )
+    parser.add_argument(
+        "--log-file",
+        type=str,
+        default="data/collect_log.txt",
+        help="Training log path (overwritten each run unless --append-log)",
+    )
+    parser.add_argument(
+        "--append-log",
+        action="store_true",
+        help="Append to log-file instead of replacing it",
+    )
     args = parser.parse_args()
 
-    splits = load_splits(args.splits)
+    if args.replace and os.path.isdir(args.out_dir):
+        print(f"Removing existing demos in {args.out_dir}")
+        shutil.rmtree(args.out_dir)
     os.makedirs(args.out_dir, exist_ok=True)
+
+    log_path = Path(args.log_file)
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    log_mode = "a" if args.append_log else "w"
+    log_f = open(log_path, log_mode, encoding="utf-8")
+
+    class Tee:
+        def __init__(self, *streams):
+            self.streams = streams
+
+        def write(self, data):
+            for s in self.streams:
+                s.write(data)
+                s.flush()
+
+        def flush(self):
+            for s in self.streams:
+                s.flush()
+
+    sys.stdout = Tee(sys.__stdout__, log_f)
+    if not args.append_log:
+        print(f"# Demo collection log — overwrites {log_path}")
+
+    splits = load_splits(args.splits)
 
     oracle = ReachOverOracle()
     successes = 0
@@ -97,6 +143,7 @@ def main():
             randomize_colors=False,
             target_color=target_color,
             distractor_color=distractor_color,
+            randomize_layout=True,
         )
         try:
             traj = collect_episode(env, oracle, args.max_steps)

@@ -62,51 +62,112 @@ python -m eval.view_policies --condition both --delay 0.03
 
 ---
 
-## Full experiment pipeline
+## Full experiment pipeline (v2 — random layout)
 
-### 2 — Data collection (run once; do not re-collect)
+### Step 1 — Revise environment & data
 
-Scripted oracle, ~200 episodes, saved to HDF5 under `data/expert_demos/`:
-
-- **Per step:** `agentview` camera frame (256×256), 7-dim action  
-- **Per episode:** instruction `"pick up the {color} block"` from scene metadata (`env/reach_over_env.py`)  
-- **Do not re-run** `data.collect` after this — BC/SAC train from the frozen HDF5
-
-```bash
-# One-time collection (skip if data/expert_demos/ already has 200 episodes)
-python -m data.collect --n-episodes 200 --out-dir data/expert_demos
-
-python -m data.verify --skip-clip   # Step 2 sign-off (HDF5 only)
-```
-
-Color splits: [configs/splits.yaml](configs/splits.yaml). Episodes are ~130–140 steps each (~27k transitions total), not exactly 100.
-
-### 1 — Environment & CLIP (already done if `env.verify` passes)
+Target and distractor **swap near/far slots each episode** (50/50). Oracle reach-over only when target is far. **Re-collect** — old demos used fixed far=target.
 
 ```bash
 python -m env.verify
-python -m env.smoke_test --render
+python -m data.collect --n-episodes 200 --out-dir data/expert_demos --only-successful --replace
+python -m data.verify --skip-clip
 ```
 
-### 3 — Policy: behavior cloning (A + B)
+`--replace` deletes old `data/expert_demos/` before saving. Each HDF5 has `target_is_far`.
 
-**Local (CPU/GPU):**
-
-```bash
-python -m policy.train_bc --demo-dir data/expert_demos --out-dir checkpoints --epochs 80
-```
-
-**Modal (80 epochs, A + B in parallel on two GPUs, live tqdm in terminal):**
+### Step 2 — Re-run BC (A + B)
 
 ```bash
-pip install modal
-modal setup   # once: browser auth + link workspace
+# Local — overwrites checkpoints/cond_a_bc.pt, cond_b_bc.pt and data/train_bc_log.txt
+python -m policy.train_bc --demo-dir data/expert_demos --out-dir checkpoints --epochs 80 --replace
+
+# Modal — downloads with --force into checkpoints/
 modal run modal_train_bc.py
 ```
 
-Checkpoints land in `checkpoints/` automatically. Detached run + tail logs: `modal run --detach modal_train_bc.py` then `modal app logs cs224r-bc-train`. Faster GPU: `MODAL_GPU=A10 modal run modal_train_bc.py`.
+BC saves **best val checkpoint in place** (same filenames, replaces old weights).
 
-Writes `checkpoints/cond_a_bc.pt` and `checkpoints/cond_b_bc.pt`.
+### Step 3 — SAC fine-tuning (C)
+
+Reward: **+1** target lift, **−1** distractor lift, plus **shaped** gripper→target distance (see `configs/default.yaml` `sac.reward`).
+
+```bash
+python -m condition_c.train \
+  --bc-checkpoint checkpoints/cond_b_bc.pt \
+  --out-dir checkpoints/cond_c_sac \
+  --replace \
+  --eval-after
+```
+
+**500k** env steps by default; checkpoints every **50k** under `checkpoints/cond_c_sac/`. Use `--total-timesteps 1000000` for 1M. `--replace` wipes old SAC run first. Final: `cond_c_sac_final.zip`.
+
+**Modal (GPU, recommended on CPU-only machines):**
+
+```bash
+modal run modal_train_sac.py
+# optional: modal run modal_train_sac.py --total-timesteps 1000000
+```
+
+Requires `checkpoints/cond_b_bc.pt` locally; downloads `checkpoints/cond_c_sac/*.zip` after the run.
+
+### Step 4 — Evaluation & analysis
+
+**Metrics** (random layout at eval; A never gets language metrics):
+
+| Metric | A | B | C | Meaning |
+|--------|---|---|---|---------|
+| **task_alignment** | ✓ | ✓ | ✓ | Correct target identified: no distractor lift, gripper closer to target than distractor, within 12 cm or lifted |
+| **task_success** | ✓ | ✓ | ✓ | Target block **lifted** |
+| **language_compliance** | — | ✓ | ✓ | Same as task_alignment for language-conditioned policies (B/C only) |
+
+```bash
+# 50 eps in-distribution (overwrites results/cond_*_in_dist_eval.json)
+python -m eval.rollout --condition all --n-episodes 50
+
+# Novel color pairs
+python -m eval.rollout --condition all --novel --n-episodes 50
+
+# A vs B, B vs C, and A+B+C plots
+python -m eval.compare_ab --n-episodes 50
+python -m eval.compare_abc --n-episodes 50
+python -m eval.compare_all --n-episodes 50
+
+# Live MuJoCo (pick one or all)
+python -m eval.view_policies --condition c --seed 0 --match-eval
+python -m eval.view_policies --condition all --seed 0 --match-eval
+
+# Why lift fails — saved under results/rollout_vis/
+python -m eval.visualize_rollout --condition all --episodes 0,1,2,5
+
+python -m eval.cka_trajectory --sac-dir checkpoints/cond_c_sac
+```
+
+**Goal:** Under random layout, **A ≠ B on task_alignment** (vision shortcut broken). **C > B** on task_success and language_compliance after SAC.
+
+### Where outputs are saved (each run replaces same paths)
+
+| Stage | Output | Replace flag / behavior |
+|-------|--------|-------------------------|
+| Collect | `data/expert_demos/episode_*.h5` | `--replace` |
+| BC train | `checkpoints/cond_a_bc.pt`, `cond_b_bc.pt` | `--replace`; best val overwrites same files; log → `data/train_bc_log.txt` |
+| Collect log | `data/collect_log.txt` | overwritten each collect run |
+| Modal BC | same checkpoints | auto `--force` download |
+| SAC | `checkpoints/cond_c_sac/` | `--replace`; shaped reward + 500k default |
+| Modal SAC | `checkpoints/cond_c_sac/` | `modal run modal_train_sac.py` (GPU) |
+| Eval | `results/cond_*_eval.json`, `compare_*.png` | `compare_all.png` = A+B+C |
+
+---
+
+## Legacy quick reference
+
+### Environment & CLIP
+
+```bash
+python -m env.smoke_test --render
+```
+
+### Policy: behavior cloning (A + B) — see Step 2 above
 
 Or train separately:
 
@@ -114,27 +175,6 @@ Or train separately:
 python -m condition_a.train
 python -m condition_b.train
 ```
-
-### 4–6 — Conditions A / B / C
-
-Conditions A and B are produced by `policy.train_bc` above. Condition C:
-
-```bash
-python -m condition_c.train --bc-checkpoint checkpoints/cond_b_bc.pt --out-dir checkpoints/cond_c_sac
-```
-
-SAC checkpoints every 50k steps ([configs/default.yaml](configs/default.yaml)). Quick smoke: `--config configs/quick.yaml`.
-
-### 7 — Eval & analysis
-
-```bash
-python -m eval.rollout --condition all --n-episodes 50
-python -m eval.rollout --condition all --novel
-python -m eval.compare_ab --n-episodes 50
-python -m eval.cka_trajectory --sac-dir checkpoints/cond_c_sac
-```
-
-Results go to `results/`.
 
 ---
 
@@ -144,7 +184,7 @@ Results go to `results/`.
 |-----------|--------|----------|------|
 | **A** | 512-dim CLIP vision only | BC | Vision-only baseline |
 | **B** | 1024-dim vision + language | BC | Language-conditioned baseline |
-| **C** | 1024-dim vision + language | SAC from B | RL repair (+1 target lift, −1 distractor lift) |
+| **C** | 1024-dim vision + language | SAC from B | RL repair (+1/−1 sparse + distance shaping) |
 
 ---
 
@@ -154,7 +194,7 @@ Results go to `results/`.
 |---------|----------|--------|
 | `python -m env.view` | Yes (default) | Raw robosuite; `--no-render` for headless |
 | `python -m env.smoke_test --render` | Yes | CLIP + wrappers smoke test |
-| `python -m eval.view_policies` | Yes | BC policies A / B |
+| `python -m eval.view_policies` | Yes | Policies A / B / C (`--condition a\|b\|c\|all`) |
 | Training & eval | No | Offscreen camera for CLIP only |
 
 On macOS, live viewing uses `renderer="mujoco"` (set in `env/factory.py` when `render=True`).

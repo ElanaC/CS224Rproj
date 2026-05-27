@@ -1,0 +1,14 @@
+{
+  "condition": "a",
+  "seed": 3,
+  "instruction": "pick up the blue block",
+  "target_color": "blue",
+  "distractor_color": "yellow",
+  "target_success": false,
+  "distractor_success": false,
+  "min_dist_target_xy_m": 0.18845646403379807,
+  "min_dist_step": 146,
+  "n_steps": 500,
+  "final_gripper_cmd": 0.6222517490386963,
+  "mean_gripper_cmd_last_50": 0.6720319682359696
+}

@@ -125,20 +125,79 @@ fusion between visual and language representations.
 
 *Evaluation Plan*
 
--   Task success rate: Condition A, B, and C is rolled out for 50-100
-    episodes and scored on whether the correct object was picked up.
-    This is then compared and reproted as mean $\underline{+}$ std.
+-   Task success rate: whether the **target block was lifted** (all conditions).
 
--   Language compliance rate: Measure how often the robot intended to
-    pick up the correct object (and only failed due to motor skills) to
-    look at performance solely based on instruction-following.
+-   Task alignment rate: correct target identified — gripper closer to target than
+    distractor, no distractor lift, within distance threshold or lifted (A, B, C).
+
+-   Language compliance rate: same behavioral test as task alignment, reported
+    only for language-conditioned policies (B, C). Not reported for A.
+
+-   Layout randomization: target block is placed in the near or far slot with
+    equal probability so vision-only policies cannot use depth as a shortcut.
 
 -   CKA trajectory: Condition C checkpoints are saved every 50k SAC
-    steps. Compute CKA between z$\_$vis and z$\_$lang at each checkpint,
-    plotting alignment over training. We look to see if we get a
+    steps. Compute CKA between z$\_$vis and z$\_$lang at each checkpoint,
+    plotting multimodal fusion over training. We look to see if we get a
     monotonically rising curve, which shows that RL is aligning visual
     and language representation and not just improving the behavior
     randomly.
+
+# Experiment runbook (v2)
+
+Run from repo root. Use **`--replace`** when re-running a stage so old
+artifacts are wiped before new ones are written.
+
+### Step 1 — Revise environment & data
+
+Random near/far layout is enabled. Oracle skips reach-over when target is
+already near. **Old 200 demos are invalid** — re-collect before BC/SAC.
+
+```bash
+python -m env.verify
+python -m data.collect --n-episodes 200 --out-dir data/expert_demos --only-successful --replace
+python -m data.verify --skip-clip
+```
+
+### Step 2 — Re-run BC & confirm A ≠ B
+
+```bash
+python -m policy.train_bc --epochs 80 --replace
+# or: modal run modal_train_bc.py   # re-uploads data/expert_demos each run
+python -m eval.compare_ab --n-episodes 50
+```
+
+Expect **Condition A task_alignment < Condition B** under random layout
+(vision-only cannot always pick the far block). Condition A has no
+language_compliance metric.
+
+Full SAC from B (500k steps default, up to 1M; checkpoints every 50k; shaped distance reward):
+
+```bash
+python -m condition_c.train --bc-checkpoint checkpoints/cond_b_bc.pt --out-dir checkpoints/cond_c_sac --replace --eval-after
+# or: modal run modal_train_sac.py
+```
+
+Reward: +1 target lift, −1 distractor lift, plus per-step shaping toward target gripper distance
+(`env/wrappers/sac_reward.py`, tuned in `configs/default.yaml`).
+
+### Step 3 — Evaluation & analysis
+
+50–100 episodes per condition; in-distribution and novel color pairs:
+
+```bash
+python -m eval.rollout --condition all --n-episodes 50
+python -m eval.rollout --condition all --novel --n-episodes 50
+python -m eval.compare_abc --n-episodes 50
+python -m eval.compare_all --n-episodes 50
+python -m eval.view_policies --condition all --seed 0 --match-eval
+python -m eval.visualize_rollout --condition both --episodes 0,1,2,5
+python -m eval.cka_trajectory --sac-dir checkpoints/cond_c_sac
+```
+
+Compare **task_success** (lift), **task_alignment** (correct block),
+and **language_compliance** (B/C only). JSON/plots overwrite
+`results/` on each run.
 
 # Team Contributions
 

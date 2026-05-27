@@ -8,6 +8,9 @@ Setup (once):
 Run (80 epochs, A + B in parallel on two GPUs):
   modal run modal_train_bc.py
 
+Re-collect demos locally first; each `modal run` re-uploads data/expert_demos/.
+Downloads overwrite ./checkpoints/cond_a_bc.pt and cond_b_bc.pt (--force).
+
 Same trainer as local, only paths/GPU differ:
   python -m policy.train_bc --condition vision --epochs 80 --out-dir checkpoints
 """

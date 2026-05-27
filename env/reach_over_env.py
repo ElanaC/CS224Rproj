@@ -6,7 +6,8 @@ from robosuite.models.objects import BoxObject
 from robosuite.models.tasks import ManipulationTask
 from robosuite.utils.placement_samplers import SequentialCompositeSampler, UniformRandomSampler
 
-# objects[0] = distractor (nearer robot), objects[1] = target (farther)
+# MuJoCo objects[0]=distractor body, objects[1]=target body (colors follow body identity).
+# With randomize_layout, which body is placed near vs far is swapped each episode.
 COLOR_PALETTE = {
     "red": [1.0, 0.0, 0.0, 1.0],
     "green": [0.0, 1.0, 0.0, 1.0],
@@ -57,6 +58,7 @@ class ReachOverEnv(ManipulationEnv):
         renderer_config=None,
         seed=None,
         randomize_colors=True,
+        randomize_layout=True,
         target_color=None,
         distractor_color=None,
     ):
@@ -67,12 +69,14 @@ class ReachOverEnv(ManipulationEnv):
         self.reward_shaping = reward_shaping
         self.use_object_obs = use_object_obs
         self.randomize_colors = randomize_colors
+        self.randomize_layout = randomize_layout
         self._fixed_target_color = target_color
         self._fixed_distractor_color = distractor_color
 
         self.target_color_name = "red"
         self.distractor_color_name = "blue"
         self.instruction = "pick up the red block"
+        self.target_is_far = True
 
         super().__init__(
             robots=robots,
@@ -216,11 +220,26 @@ class ReachOverEnv(ManipulationEnv):
         self._set_object_color(self.distractor, self.distractor_color_name)
 
         if not self.deterministic_reset:
-            object_placements = self.placement_initializer.sample()
-            for obj_pos, obj_quat, obj in object_placements.values():
+            near, far = list(self.placement_initializer.sample().values())
+            (near_pos, near_quat, _), (far_pos, far_quat, _) = near, far
+            swap = self.randomize_layout and self.rng.random() < 0.5
+            if swap:
+                target_pos, target_quat = near_pos, near_quat
+                distractor_pos, distractor_quat = far_pos, far_quat
+            else:
+                target_pos, target_quat = far_pos, far_quat
+                distractor_pos, distractor_quat = near_pos, near_quat
+            for obj, pos, quat in (
+                (self.distractor, distractor_pos, distractor_quat),
+                (self.target, target_pos, target_quat),
+            ):
                 self.sim.data.set_joint_qpos(
-                    obj.joints[0], np.concatenate([np.array(obj_pos), np.array(obj_quat)])
+                    obj.joints[0], np.concatenate([np.array(pos), np.array(quat)])
                 )
+            self.sim.forward()
+            tgt = self.sim.data.body_xpos[self.target_body_id]
+            dist = self.sim.data.body_xpos[self.distractor_body_id]
+            self.target_is_far = float(tgt[1]) < float(dist[1])
 
     def _object_lifted(self, body_id):
         height = self.sim.data.body_xpos[body_id][2]
@@ -246,3 +265,12 @@ class ReachOverEnv(ManipulationEnv):
         elif isinstance(site_id, str):
             site_id = self.sim.model.site_name2id(site_id)
         return np.array(self.sim.data.site_xpos[int(site_id)])
+
+    def get_gripper_object_distances(self) -> dict[str, float]:
+        """XY gripper distance (m) to target and distractor block centers."""
+        gripper_xy = self.get_gripper_position()[:2]
+        objs = self.get_object_positions()
+        return {
+            "target": float(np.linalg.norm(gripper_xy - objs["target"][:2])),
+            "distractor": float(np.linalg.norm(gripper_xy - objs["distractor"][:2])),
+        }
