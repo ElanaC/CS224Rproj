@@ -110,6 +110,10 @@ def make_reach_over_env(
         from env.wrappers.sac_reward import SACRewardWrapper
 
         wrapped = SACRewardWrapper(wrapped, **(sac_reward or {}))
+    elif reward_mode == "sac_v2":
+        from env.wrappers.sac_reward_v2 import SACRewardV2Wrapper
+
+        wrapped = SACRewardV2Wrapper(wrapped, **(sac_reward or {}))
     elif reward_mode != "none":
         raise ValueError(f"Unknown reward_mode: {reward_mode}")
 
