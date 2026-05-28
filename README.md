@@ -111,6 +111,33 @@ modal run modal_train_sac.py
 
 Requires `checkpoints/cond_b_bc.pt` locally; downloads `checkpoints/cond_c_sac/*.zip` after the run.
 
+### Step 3b — SAC fine-tuning v2 (Condition C, improved)
+
+A second SAC implementation lives under `condition_c_v2/` with the same Cond B BC starting point but four targeted fixes for the failures in v1 (BC-overwrite, sparse lift signal, dominant distractor penalty, partial BC init):
+
+- **Full BC init** (`condition_c_v2/sac_init.py`): actor mu/log_std and critic obs-trunk warm-initialized from the BC checkpoint; target critic synced.
+- **BC-regularized SAC** (`condition_c_v2/sac_bc.py`): adds `bc_coef * MSE(tanh(mu), demo_action)` to the actor loss, decays to 0 over 200k updates; holds the actor frozen for `actor_warmup_steps` to let the critic absorb success signal first.
+- **Mixed replay** (`condition_c_v2/replay.py`): SB3 replay buffer + a frozen demo buffer pre-filled by running the scripted oracle through the v2 reward wrapper; SAC samples 50/50 each gradient step.
+- **Lift-aware shaped reward** (`env/wrappers/sac_reward_v2.py`): one-sided XY reach + gripper-z descent (gated near target) + one-sided target-z lift (gated above table); +5/−5 terminal; no per-step distractor proximity penalty.
+
+```bash
+python -m condition_c_v2.train \
+  --bc-checkpoint checkpoints/cond_b_bc.pt \
+  --out-dir checkpoints/cond_c_sac_v2 \
+  --replace --eval-after
+
+# Modal GPU
+modal run modal_train_sac_v2.py
+```
+
+Config: `configs/sac_v2.yaml`. 500k env steps default, shorter horizon (300), shorter cube settling-aware lift gate. Output: `checkpoints/cond_c_sac_v2/cond_c_sac_v2_final.zip` (loadable with SB3 `SAC.load`). The demo buffer is cached at `checkpoints/cond_c_sac_v2/demo_buffer.pkl` and reused across runs. `--eval-after` writes `results/cond_c_v2_in_dist_eval.json` (does **not** overwrite v1's `cond_c_in_dist_eval.json`).
+
+To plug the v2 checkpoint into existing eval scripts unchanged, pass:
+```bash
+python -m eval.rollout --condition c \
+  --sac-path checkpoints/cond_c_sac_v2/cond_c_sac_v2_final.zip
+```
+
 ### Step 4 — Evaluation & analysis
 
 **Metrics** (random layout at eval; A never gets language metrics):
