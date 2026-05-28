@@ -1,0 +1,1141 @@
+{
+  "task_alignment_threshold_m": 0.12,
+  "novel": false,
+  "from_json": true,
+  "a": {
+    "n_episodes": 50,
+    "task_success_rate": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "task_alignment_rate": {
+      "mean": 0.54,
+      "std": 0.49839743177508455
+    },
+    "distractor_lift_rate": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "min_target_gripper_dist_m": {
+      "mean": 0.05312836660381756,
+      "std": 0.062191334412525986,
+      "median": 0.028121613719383754
+    },
+    "episodes": [
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.02443497850176206
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.026506279794633644
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.009415421462076965
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.18845646403379807
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.023614541999994628
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.014013211635768526
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.029736947644133864
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.04043257100798504
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.1992531965675075
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.20375249640482088
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.017485595790780857
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.07410518950986975
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.21468776697752862
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.01547336711317421
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.03723024493058772
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.01533863114225483
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.012289190643784786
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.0008576762528769498
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.02126790616492582
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.015407628724023974
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.04230182327178587
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.009190867359643798
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.04534894616451713
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.03140253985165821
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.017202714272553817
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.04116656785317987
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.002010141555393518
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.007432051149295505
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.1140227830612233
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.050872805945505056
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.009200982546934307
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.16170610342518466
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.013786902440014554
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.0006352462725130114
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.008509385891746768
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.01862350890076984
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.034960584767222566
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.00998676244263328
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.14720331577587203
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.039146058716025375
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.050824828516654943
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.1875363320441382
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.00045091466190129925
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.06177173879531155
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.035868104343954176
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.052796294193404356
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.009017130807097854
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.07912996936555856
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.010213968609388908
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": null,
+        "min_target_gripper_dist": 0.18033965088750753
+      }
+    ],
+    "distractor_lifted_rate": {
+      "mean": 0.0,
+      "std": 0.0
+    }
+  },
+  "b": {
+    "n_episodes": 50,
+    "task_success_rate": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "task_alignment_rate": {
+      "mean": 0.66,
+      "std": 0.4737087712930805
+    },
+    "distractor_lift_rate": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "min_target_gripper_dist_m": {
+      "mean": 0.03505454248204024,
+      "std": 0.03607830142192513,
+      "median": 0.024699864404233437
+    },
+    "episodes": [
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.016462971311970474
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.02730337195767097
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.005799024611389923
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.07354402418263213
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.022096356850795904
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.009675370480147686
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.0290179871070001
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.05364556565607852
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.007446329943433047
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.05143748274940885
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.04033620623682606
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.07079733580977468
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.012119822446284524
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.0019550691072988337
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.04411675147449647
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.00715224717413676
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.018413049238902607
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.0054860529944201295
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.028289321690619772
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.010764327556935406
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.03761011755311541
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.007079777284419536
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.045735756995665476
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.03222445885573552
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.01957146719341782
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.046840491536818844
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.0012870742624467803
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.02071801723607989
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.16264482774338376
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.055774517295893236
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.0021956991046804585
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.008987440429603678
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.03565483344754441
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.004933269678609352
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.007860263803000247
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.019816881219562255
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.03050286108250143
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.003667916956552895
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.10687810116083532
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.04166308026996446
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.060087214793927986
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.017762811233443705
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.011095068767824517
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.04052458607281443
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.049938532809585025
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.05416977255515171
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.021071414953481506
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.07964859234019583
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.012546050594766973
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.17837755829076687
+      }
+    ],
+    "language_compliance_rate": {
+      "mean": 0.66,
+      "std": 0.4737087712930805
+    },
+    "distractor_lifted_rate": {
+      "mean": 0.0,
+      "std": 0.0
+    }
+  },
+  "c": {
+    "n_episodes": 50,
+    "task_success_rate": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "task_alignment_rate": {
+      "mean": 0.32,
+      "std": 0.46647615158762407
+    },
+    "distractor_lift_rate": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "min_target_gripper_dist_m": {
+      "mean": 0.1719394904920966,
+      "std": 0.1168431507857603,
+      "median": 0.16648111812897545
+    },
+    "episodes": [
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.15686837123325126
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.019719043952042062
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.31741160900737586
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.304580541378912
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.34973080035044807
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.189106371926535
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.18221119662082588
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.2657090865919259
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.3173554092421045
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.3457316907050641
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.34167675957374105
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.19599507944027797
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.04344870667871557
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.02318128854202258
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.12771495248209006
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.05596023400335424
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.3166844865871926
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.03492784316553967
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.007151157699620654
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.3377302256137857
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.12172691968263578
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.16671848643359855
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.009303437754321521
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.013093456885564528
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.006916851096661206
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.1073244226693856
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.09540215360859765
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.027335994181674452
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.02277495574920525
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.05056173382838522
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.16624374982435236
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.1659688755148339
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.18689966130896785
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.3502390575458773
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.17093145787242242
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.08098265827906073
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.3389611025576231
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.09086650213188387
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.28606490697237785
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.19727446013933667
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.3740548079009352
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.2646592477822805
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.028415810434392324
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.27339922266826544
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.26492708479200483
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.19393139555684447
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.11491829849834284
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.10638385282309168
+      },
+      {
+        "task_success": false,
+        "task_alignment": true,
+        "distractor_lifted": false,
+        "language_compliance": true,
+        "min_target_gripper_dist": 0.1083328750427207
+      },
+      {
+        "task_success": false,
+        "task_alignment": false,
+        "distractor_lifted": false,
+        "language_compliance": false,
+        "min_target_gripper_dist": 0.27946623027436224
+      }
+    ],
+    "language_compliance_rate": {
+      "mean": 0.32,
+      "std": 0.46647615158762407
+    },
+    "distractor_lifted_rate": {
+      "mean": 0.0,
+      "std": 0.0
+    }
+  }
+}

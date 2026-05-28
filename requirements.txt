@@ -9,7 +9,7 @@ tqdm
 git+https://github.com/openai/CLIP.git
 
 # Robosuite simulation
-robosuite>=1.5.0
+robosuite==1.5.2
 mujoco>=3.3.0
 
 # Environment wrapper
