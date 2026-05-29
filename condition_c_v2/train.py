@@ -191,6 +191,12 @@ def main():
         save_demo_buffer(demo_buffer, demo_path)
         print(f"Saved demo buffer to {demo_path}")
 
+    # Demo buffer storage is built/cached on CPU, but SB3's online buffer samples on
+    # the model device. Align the demo buffer so MixedReplayBuffer's torch.cat(online,
+    # demo) and the BC loss (vs the on-device actor output) don't hit a device mismatch
+    # when training on GPU.
+    demo_buffer.device = model.device
+
     model.demo_buffer = demo_buffer
 
     # --- BC -> SAC initialization (actor mu/log_std + optional critic warm-init) ---
