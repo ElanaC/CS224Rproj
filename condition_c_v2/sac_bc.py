@@ -49,6 +49,7 @@ class BCRegularizedSAC(SAC):
         bc_decay_steps: int = 200_000,
         bc_batch_size: int = 128,
         actor_warmup_steps: int = 1_000,
+        bc_coef_floor: float = 0.0,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
@@ -57,12 +58,17 @@ class BCRegularizedSAC(SAC):
         self.bc_decay_steps = int(bc_decay_steps)
         self.bc_batch_size = int(bc_batch_size)
         self.actor_warmup_steps = int(actor_warmup_steps)
+        # Don't decay the BC anchor all the way to 0. In the first run the actor came
+        # fully off the demo manifold at 200k and the critic diverged; a small residual
+        # anchor keeps the policy near the (lifting) expert for the rest of training.
+        self.bc_coef_floor = float(bc_coef_floor)
 
     def _current_bc_coef(self) -> float:
         if self.bc_decay_steps <= 0 or self.bc_coef_init <= 0:
             return float(self.bc_coef_init)
         progress = min(1.0, self._n_updates / float(self.bc_decay_steps))
-        return self.bc_coef_init * (1.0 - progress)
+        decayed = self.bc_coef_init * (1.0 - progress)
+        return max(self.bc_coef_floor, decayed)
 
     def _sample_demo(self, batch_size: int) -> ReplayBufferSamples | None:
         if self.demo_buffer is None or self.demo_buffer.size() == 0:

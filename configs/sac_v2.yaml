@@ -13,10 +13,12 @@ sac_v2:
   # so training can begin immediately; the 1k window is just enough to seed the
   # online buffer with a few hundred on-policy transitions.
   learning_starts: 1000
-  # Auto-tuned entropy starting at 0.1 (lower initial than SB3 default of 1.0)
-  # and a softer target (half of -action_dim) so ent_coef collapses less aggressively.
-  ent_coef: auto_0.1
-  target_entropy: -3.5
+  # Fixed (not auto) entropy coefficient. In the first run auto-tuning let ent_coef
+  # run away 0.02 -> 0.73 once the critic diverged, driving the policy toward random.
+  # A small fixed temperature removes that feedback loop; the demo replay + BC floor
+  # supply the lift signal so we don't need aggressive online exploration.
+  ent_coef: 0.05
+  target_entropy: -3.5  # unused while ent_coef is fixed; kept for reference
   gradient_steps: 1
   train_freq: 1
 
@@ -29,11 +31,16 @@ sac_v2:
     decay_steps: 200000
     batch_size: 128
     actor_warmup_steps: 1000
+    # Residual BC anchor: don't decay to 0. Keeps the actor near the lifting expert
+    # for the whole run instead of drifting off-manifold after 200k.
+    coef_floor: 0.1
 
   demo:
     n_episodes: 100
     only_successful: true
-    fraction: 0.5
+    # Lowered 0.5 -> 0.25 so the demo +terminal transitions don't dominate every
+    # critic batch (a driver of the Q-overestimation in the first run).
+    fraction: 0.25
     # Saves to disk so multi-run experiments don't re-collect.
     cache_path: checkpoints/cond_c_sac_v2/demo_buffer.pkl
 
@@ -43,10 +50,12 @@ sac_v2:
     randomize_layout: true
 
   reward:
-    success_bonus: 5.0
-    wrong_object_penalty: -5.0
+    # Magnitudes reduced (success 5->2, penalty -5->-2, lift 10->2) so demo Q-targets
+    # stay O(1-3) instead of O(50+); combined with critic LayerNorm this keeps Q bounded.
+    success_bonus: 2.0
+    wrong_object_penalty: -2.0
     reach_scale: 1.0
-    lift_scale: 10.0
+    lift_scale: 2.0
     descent_scale: 2.0
     descent_gate_xy: 0.06
     closer_to_distractor_penalty: 0.0

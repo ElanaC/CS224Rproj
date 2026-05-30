@@ -90,11 +90,14 @@ def init_sac_from_bc(
     # Critic input is [obs; action]. Copy BC trunk into the obs slice of each Q net's first
     # linear layer; leave the action slice small. Second linear layer matches BC's second.
     for qf_idx, qf in enumerate([model.critic.qf0, model.critic.qf1]):
-        first_linear = qf[0]
-        second_linear = qf[2]
-        if not isinstance(first_linear, nn.Linear) or not isinstance(second_linear, nn.Linear):
+        # Find the linear layers by type so this works whether or not the critic
+        # interleaves LayerNorm/Dropout between linears (see condition_c_v2/policies.py).
+        linears = [m for m in qf.modules() if isinstance(m, nn.Linear)]
+        if len(linears) < 2:
             summary[f"critic_qf{qf_idx}"] = "skipped (unexpected layer types)"
             continue
+        first_linear = linears[0]
+        second_linear = linears[1]
         in_features = first_linear.in_features
         if in_features < obs_dim:
             summary[f"critic_qf{qf_idx}"] = (

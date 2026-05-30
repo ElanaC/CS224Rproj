@@ -40,6 +40,7 @@ from condition_c_v2.replay import (
     load_demo_buffer,
     save_demo_buffer,
 )
+from condition_c_v2.policies import LayerNormSACPolicy
 from condition_c_v2.sac_bc import BCRegularizedSAC
 from condition_c_v2.sac_init import init_sac_from_bc
 from data.oracle import ReachOverOracle
@@ -135,7 +136,7 @@ def main():
     # --- Build SAC first (it converts gym->gymnasium spaces; demo buffer needs the
     # converted spaces because SB3 2.8's ReplayBuffer rejects legacy gym.spaces.Box). ---
     model = BCRegularizedSAC(
-        "MlpPolicy",
+        LayerNormSACPolicy,  # LayerNorm-regularized critic — see condition_c_v2/policies.py
         env,
         verbose=1,
         seed=args.seed,
@@ -155,6 +156,7 @@ def main():
         bc_decay_steps=int(sac_cfg["bc"]["decay_steps"]),
         bc_batch_size=int(sac_cfg["bc"]["batch_size"]),
         actor_warmup_steps=int(sac_cfg["bc"]["actor_warmup_steps"]),
+        bc_coef_floor=float(sac_cfg["bc"].get("coef_floor", 0.0)),
     )
 
     # --- Demo buffer (cache to disk so repeated runs skip the oracle pass) ---
