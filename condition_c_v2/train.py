@@ -80,6 +80,30 @@ def make_training_env(cfg: dict, seed: int):
     )
 
 
+def pretrain_actor_bc(model, demo_buffer, *, steps: int, batch_size: int, log_every: int = 1000) -> None:
+    """Supervised BC pretrain of the SAC actor on the oracle demo buffer.
+
+    Minimizes MSE(tanh(actor_mu(obs)), demo_action) so the actor starts as the lifting
+    oracle. Touches only the actor optimizer; the critic and replay buffers are untouched.
+    """
+    import torch as th
+    from torch.nn import functional as F
+
+    model.policy.set_training_mode(True)
+    opt = model.actor.optimizer
+    print(f"Actor BC pretrain: {steps} supervised steps on the oracle demo buffer", flush=True)
+    for i in range(steps):
+        batch = demo_buffer.sample(batch_size, env=model._vec_normalize_env)
+        mean_actions, _log_std, _kwargs = model.actor.get_action_dist_params(batch.observations)
+        pred = th.tanh(mean_actions)
+        loss = F.mse_loss(pred, batch.actions)
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+        if i % log_every == 0 or i == steps - 1:
+            print(f"  actor BC pretrain {i + 1}/{steps}: mse={loss.item():.5f}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--bc-checkpoint", type=str, default="checkpoints/cond_b_bc.pt")
@@ -213,6 +237,23 @@ def main():
     print("BC init summary:")
     for k, v in init_summary.items():
         print(f"  {k}: {v}")
+
+    # --- Actor-from-oracle BC pretrain ---
+    # The actor inits from cond_b, which reaches but never lifts. Reward shaping + the
+    # online BC regularizer got the policy to ground/approach the right block (alignment
+    # ~0.7) but it never consolidated the grasp+lift (covariate shift: it matches the
+    # oracle on demo states yet its own rollouts drift off-manifold). Pretrain the actor
+    # with pure supervised regression to the oracle BEFORE RL starts, so it begins from a
+    # lifting policy (and the gripper head is driven hard toward full close), instead of
+    # spending early RL escaping cond_b's reach-and-hover basin.
+    pretrain_steps = int(sac_cfg["bc"].get("pretrain_steps", 0))
+    if pretrain_steps > 0:
+        pretrain_actor_bc(
+            model,
+            demo_buffer,
+            steps=pretrain_steps,
+            batch_size=int(sac_cfg["bc"]["batch_size"]),
+        )
 
     # --- Mixed replay buffer (50/50 demo + online) ---
     online = model.replay_buffer

@@ -39,6 +39,9 @@ sac_v2:
     # bites (without this the BC term was ~0.01 vs Q ~15 and had no effect).
     normalize_q: true
     q_alpha: 1.0
+    # Supervised BC pretrain of the actor on the oracle demos before RL starts, so the
+    # policy begins from a lifting (oracle) behaviour instead of cond_b's reach-and-hover.
+    pretrain_steps: 5000
 
   demo:
     n_episodes: 100
