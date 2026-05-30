@@ -50,6 +50,8 @@ class BCRegularizedSAC(SAC):
         bc_batch_size: int = 128,
         actor_warmup_steps: int = 1_000,
         bc_coef_floor: float = 0.0,
+        bc_normalize_q: bool = False,
+        bc_q_alpha: float = 1.0,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
@@ -62,6 +64,13 @@ class BCRegularizedSAC(SAC):
         # fully off the demo manifold at 200k and the critic diverged; a small residual
         # anchor keeps the policy near the (lifting) expert for the rest of training.
         self.bc_coef_floor = float(bc_coef_floor)
+        # TD3+BC-style normalization: scale the Q term in the actor loss by 1/mean|Q|.
+        # Without it the BC anchor (bc_coef * MSE ~ 0.01) is numerically dwarfed by the
+        # Q term (~15), so imitation of the lifting oracle has no effect and the actor
+        # settles into a reach-and-hover optimum that never grasps. With it, bc_coef
+        # controls a real RL-vs-imitation trade-off regardless of Q magnitude.
+        self.bc_normalize_q = bool(bc_normalize_q)
+        self.bc_q_alpha = float(bc_q_alpha)
 
     def _current_bc_coef(self) -> float:
         if self.bc_decay_steps <= 0 or self.bc_coef_init <= 0:
@@ -145,13 +154,21 @@ class BCRegularizedSAC(SAC):
 
             q_values_pi = th.cat(self.critic(replay_data.observations, actions_pi), dim=1)
             min_qf_pi, _ = th.min(q_values_pi, dim=1, keepdim=True)
-            actor_loss = (ent_coef * log_prob - min_qf_pi).mean()
 
-            # BC anchor on the actor loss: keep policy near expert while critic warms up.
-            # Sampled separately from the mixed replay batch so the BC gradient is
-            # independent of the online/demo ratio used for the SAC update.
+            # TD3+BC-style Q normalization so the BC anchor isn't dwarfed by a large Q.
+            # lmbda = bc_q_alpha / mean|Q| keeps the RL term ~O(bc_q_alpha) regardless of
+            # the Q scale, so bc_coef sets a real RL-vs-imitation balance.
             bc_coef = self._current_bc_coef()
             bc_coefs.append(bc_coef)
+            if self.bc_normalize_q and bc_coef > 0.0:
+                lmbda = self.bc_q_alpha / (min_qf_pi.abs().mean().detach() + 1e-8)
+            else:
+                lmbda = 1.0
+            actor_loss = (ent_coef * log_prob - lmbda * min_qf_pi).mean()
+
+            # BC anchor on the actor loss: pull the policy toward the lifting oracle.
+            # Sampled separately from the mixed replay batch so the BC gradient is
+            # independent of the online/demo ratio used for the SAC update.
             if bc_coef > 0.0:
                 demo = self._sample_demo(self.bc_batch_size)
                 if demo is not None:

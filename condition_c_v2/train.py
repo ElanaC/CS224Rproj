@@ -157,6 +157,8 @@ def main():
         bc_batch_size=int(sac_cfg["bc"]["batch_size"]),
         actor_warmup_steps=int(sac_cfg["bc"]["actor_warmup_steps"]),
         bc_coef_floor=float(sac_cfg["bc"].get("coef_floor", 0.0)),
+        bc_normalize_q=bool(sac_cfg["bc"].get("normalize_q", False)),
+        bc_q_alpha=float(sac_cfg["bc"].get("q_alpha", 1.0)),
     )
 
     # --- Demo buffer (cache to disk so repeated runs skip the oracle pass) ---

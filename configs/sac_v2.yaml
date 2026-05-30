@@ -27,20 +27,25 @@ sac_v2:
     init_critic_from_bc: true
 
   bc:
-    coef: 0.5
+    # Strong, ~constant BC anchor (coef == coef_floor => no real decay). With Q
+    # normalization on, this makes imitation of the lifting oracle the dominant actor
+    # signal early, instead of the reach-and-hover Q optimum the policy got stuck in.
+    coef: 20.0
     decay_steps: 200000
     batch_size: 128
     actor_warmup_steps: 1000
-    # Residual BC anchor: don't decay to 0. Keeps the actor near the lifting expert
-    # for the whole run instead of drifting off-manifold after 200k.
-    coef_floor: 0.1
+    coef_floor: 20.0
+    # TD3+BC Q normalization: divide the actor's Q term by mean|Q| so bc_coef actually
+    # bites (without this the BC term was ~0.01 vs Q ~15 and had no effect).
+    normalize_q: true
+    q_alpha: 1.0
 
   demo:
     n_episodes: 100
     only_successful: true
-    # Lowered 0.5 -> 0.25 so the demo +terminal transitions don't dominate every
-    # critic batch (a driver of the Q-overestimation in the first run).
-    fraction: 0.25
+    # 0.5: keep plenty of oracle (lifting) transitions in each batch now that the
+    # critic is LayerNorm-stabilized against the +terminal overweighting.
+    fraction: 0.5
     # Saves to disk so multi-run experiments don't re-collect.
     cache_path: checkpoints/cond_c_sac_v2/demo_buffer.pkl
 
