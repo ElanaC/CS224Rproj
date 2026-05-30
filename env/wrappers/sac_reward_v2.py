@@ -194,6 +194,9 @@ class SACRewardV2Wrapper(gym.Wrapper):
             self._grasp_bonus_given = True
 
         reward = shaped + comps["grasp"]
+
+        target_lifted = raw._check_success()
+        distractor_lifted = raw._check_distractor_success()
         if target_lifted:
             reward += self.success_bonus
             comps["terminal"] = self.success_bonus
