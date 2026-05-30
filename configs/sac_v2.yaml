@@ -65,6 +65,11 @@ sac_v2:
     descent_gate_xy: 0.06
     closer_to_distractor_penalty: 0.0
     time_penalty: 0.001
+    # One-time grasp bonus to bridge hover -> grasp -> lift. The 40k eval showed the
+    # policy reaching to ~3.5cm over the correct block but never closing/lifting.
+    grasp_bonus: 1.0
+    grasp_gate_3d: 0.04
+    grasp_gripper_thresh: 0.0
     early_terminate: true
     lift_z_min_above_table: 0.02
 

@@ -34,6 +34,13 @@ DEFAULTS = {
     "descent_gate_xy": 0.06,
     "closer_to_distractor_penalty": 0.0,
     "time_penalty": 0.001,
+    # One-time grasp bonus: the first time the gripper closes within grasp_gate_3d
+    # (metres, 3D) of the target, award grasp_bonus once. Bridges hover -> grasp ->
+    # lift. One-shot (not per-step) so a policy can't farm it by sitting closed over
+    # the cube; the existing lift/success terms reward the actual lift after.
+    "grasp_bonus": 1.0,
+    "grasp_gate_3d": 0.04,
+    "grasp_gripper_thresh": 0.0,  # action[6] > this => gripper commanded closed
     "early_terminate": True,
     # Lift reward only fires once the target's center has risen at least this
     # many meters above the table surface. Prevents post-reset settling jitter
@@ -73,6 +80,9 @@ class SACRewardV2Wrapper(gym.Wrapper):
         descent_gate_xy: float = DEFAULTS["descent_gate_xy"],
         closer_to_distractor_penalty: float = DEFAULTS["closer_to_distractor_penalty"],
         time_penalty: float = DEFAULTS["time_penalty"],
+        grasp_bonus: float = DEFAULTS["grasp_bonus"],
+        grasp_gate_3d: float = DEFAULTS["grasp_gate_3d"],
+        grasp_gripper_thresh: float = DEFAULTS["grasp_gripper_thresh"],
         early_terminate: bool = DEFAULTS["early_terminate"],
         lift_z_min_above_table: float = DEFAULTS["lift_z_min_above_table"],
     ):
@@ -85,6 +95,9 @@ class SACRewardV2Wrapper(gym.Wrapper):
         self.descent_gate_xy = float(descent_gate_xy)
         self.closer_to_distractor_penalty = float(closer_to_distractor_penalty)
         self.time_penalty = float(time_penalty)
+        self.grasp_bonus = float(grasp_bonus)
+        self.grasp_gate_3d = float(grasp_gate_3d)
+        self.grasp_gripper_thresh = float(grasp_gripper_thresh)
         self.early_terminate = bool(early_terminate)
         self.lift_z_min_above_table = float(lift_z_min_above_table)
 
@@ -92,6 +105,7 @@ class SACRewardV2Wrapper(gym.Wrapper):
         self._prev_gripper_z: float | None = None
         self._prev_target_z: float | None = None
         self._table_z: float | None = None
+        self._grasp_bonus_given: bool = False
 
     def seed(self, seed=None):
         return [seed] if seed is not None else []
@@ -100,23 +114,27 @@ class SACRewardV2Wrapper(gym.Wrapper):
         return get_reach_over_env(self.env)
 
     @staticmethod
-    def _measure(raw) -> tuple[float, float, float, float]:
-        """Single MuJoCo touch per step: returns (target_xy_dist, distractor_xy_dist, gripper_z, target_z)."""
+    def _measure(raw) -> tuple[float, float, float, float, float]:
+        """Single MuJoCo touch per step: returns
+        (target_xy_dist, distractor_xy_dist, gripper_z, target_z, gripper_target_3d)."""
         gripper = raw.get_gripper_position()
         objs = raw.get_object_positions()
+        target = objs["target"]
         gripper_xy = gripper[:2]
-        target_xy = float(np.linalg.norm(gripper_xy - objs["target"][:2]))
+        target_xy = float(np.linalg.norm(gripper_xy - target[:2]))
         distractor_xy = float(np.linalg.norm(gripper_xy - objs["distractor"][:2]))
-        return target_xy, distractor_xy, float(gripper[2]), float(objs["target"][2])
+        gripper_target_3d = float(np.linalg.norm(gripper - target))
+        return target_xy, distractor_xy, float(gripper[2]), float(target[2]), gripper_target_3d
 
     def reset(self, **kwargs):
         obs = self.env.reset(**kwargs)
         raw = self._raw()
-        target_xy, _, gripper_z, target_z = self._measure(raw)
+        target_xy, _, gripper_z, target_z, _ = self._measure(raw)
         self._prev_target_xy = target_xy
         self._prev_gripper_z = gripper_z
         self._prev_target_z = target_z
         self._table_z = float(raw.model.mujoco_arena.table_offset[2])
+        self._grasp_bonus_given = False
         return obs
 
     def _shaped(self, curr_target_xy: float, curr_gripper_z: float, curr_target_z: float,
@@ -156,14 +174,26 @@ class SACRewardV2Wrapper(gym.Wrapper):
     def step(self, action):
         obs, _r, done, info = self.env.step(action)
         raw = self._raw()
-        curr_target_xy, curr_distractor_xy, curr_gripper_z, curr_target_z = self._measure(raw)
+        curr_target_xy, curr_distractor_xy, curr_gripper_z, curr_target_z, curr_grip_target_3d = self._measure(raw)
 
         shaped, comps = self._shaped(curr_target_xy, curr_gripper_z, curr_target_z, curr_distractor_xy)
 
-        target_lifted = raw._check_success()
-        distractor_lifted = raw._check_distractor_success()
+        # One-time grasp bonus: reward the first close-gripper command issued while the
+        # gripper is within grasp range (3D) of the target. Awarded once per episode so
+        # it can't be farmed by holding closed; it just pays for completing the grasp,
+        # which the lift/success terms then reward turning into a lift.
+        gripper_cmd = float(np.asarray(action).reshape(-1)[6])
+        comps["grasp"] = 0.0
+        if (
+            self.grasp_bonus != 0.0
+            and not self._grasp_bonus_given
+            and curr_grip_target_3d < self.grasp_gate_3d
+            and gripper_cmd > self.grasp_gripper_thresh
+        ):
+            comps["grasp"] = self.grasp_bonus
+            self._grasp_bonus_given = True
 
-        reward = shaped
+        reward = shaped + comps["grasp"]
         if target_lifted:
             reward += self.success_bonus
             comps["terminal"] = self.success_bonus
