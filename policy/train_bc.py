@@ -30,10 +30,13 @@ def train_condition(
     out_path: str,
     cfg: dict,
     device: torch.device,
+    include_proprio: bool = False,
 ):
-    input_dim = 512 if condition == "vision" else 1024
+    from env.proprio import PROPRIO_DIM
+
+    input_dim = (512 if condition == "vision" else 1024) + (PROPRIO_DIM if include_proprio else 0)
     encoder = CLIPEncoder(device=str(device))
-    dataset = ExpertDemoDataset(demo_dir, encoder, condition=condition)
+    dataset = ExpertDemoDataset(demo_dir, encoder, condition=condition, include_proprio=include_proprio)
 
     n_val = max(1, int(0.1 * len(dataset)))
     n_train = len(dataset) - n_val
@@ -102,6 +105,11 @@ def main():
         action="store_true",
         help="Delete existing BC checkpoints in out-dir before training",
     )
+    parser.add_argument(
+        "--proprio",
+        action="store_true",
+        help="Append table-relative gripper position (+3 dims) to the obs (needs eef_pos in demos)",
+    )
     args = parser.parse_args()
 
     if args.replace and os.path.isdir(args.out_dir):
@@ -145,6 +153,7 @@ def main():
             os.path.join(args.out_dir, "cond_a_bc.pt"),
             cfg,
             device,
+            include_proprio=args.proprio,
         )
     if args.condition in ("vision_lang", "both"):
         train_condition(
@@ -153,6 +162,7 @@ def main():
             os.path.join(args.out_dir, "cond_b_bc.pt"),
             cfg,
             device,
+            include_proprio=args.proprio,
         )
 
 

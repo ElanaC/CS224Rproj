@@ -38,12 +38,17 @@ def collect_episode(env, oracle: ReachOverOracle, max_steps: int):
     actions = []
     rewards = []
     dones = []
+    eef_positions = []
 
     success = False
     for _ in range(max_steps):
         action = oracle.get_action(env)
         images.append(np.flipud(obs["agentview_image"]).copy())
         actions.append(action.copy())
+        # Gripper end-effector position at the state where the action is taken, for the
+        # proprioception-augmented observation (see env/proprio.py). Stored alongside the
+        # image so BC can build the same obs the online env wrapper does.
+        eef_positions.append(np.asarray(env.get_gripper_position(), dtype=np.float32).copy())
 
         obs, reward, done, _info = env.step(action)
         rewards.append(reward)
@@ -61,6 +66,7 @@ def collect_episode(env, oracle: ReachOverOracle, max_steps: int):
         "actions": np.stack(actions, axis=0),
         "rewards": np.array(rewards, dtype=np.float32),
         "dones": np.array(dones, dtype=bool),
+        "eef_pos": np.stack(eef_positions, axis=0),
         "instruction": env.instruction,
         "target_color": env.target_color_name,
         "distractor_color": env.distractor_color_name,

@@ -77,11 +77,13 @@ def make_reach_over_env(
     randomize_layout: bool = True,
     horizon: int = 1000,
     sac_reward: dict | None = None,
+    include_proprio: bool = False,
 ):
     """
     obs_mode: 'vision' (512-dim) | 'vision_lang' (1024-dim) | 'raw' (robosuite dict)
     reward_mode: 'none' | 'sac'
     sac_reward: kwargs for SACRewardWrapper (from configs/default.yaml sac.reward)
+    include_proprio: append table-relative gripper position (+3 dims) to vision/vision_lang obs
     """
     env = make_raw_env(
         render=render,
@@ -98,11 +100,13 @@ def make_reach_over_env(
     elif obs_mode == "vision":
         from env.wrappers.vision_only import VisionOnlyWrapper
 
-        wrapped = VisionOnlyWrapper(env, get_clip_encoder())
+        wrapped = VisionOnlyWrapper(env, get_clip_encoder(), include_proprio=include_proprio)
     elif obs_mode == "vision_lang":
         from env.wrappers.vision_language import VisionLanguageWrapper
 
-        wrapped = VisionLanguageWrapper(env, get_clip_encoder(), instruction=instruction)
+        wrapped = VisionLanguageWrapper(
+            env, get_clip_encoder(), instruction=instruction, include_proprio=include_proprio
+        )
     else:
         raise ValueError(f"Unknown obs_mode: {obs_mode}")
 

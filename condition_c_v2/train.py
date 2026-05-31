@@ -63,7 +63,7 @@ def clear_out_dir(path: str) -> None:
     os.makedirs(path, exist_ok=True)
 
 
-def make_training_env(cfg: dict, seed: int):
+def make_training_env(cfg: dict, seed: int, include_proprio: bool = False):
     env_cfg = cfg["sac_v2"]["env"]
     reward_cfg = cfg["sac_v2"]["reward"]
     horizon = int(env_cfg.get("horizon", 300))
@@ -76,6 +76,7 @@ def make_training_env(cfg: dict, seed: int):
             randomize_layout=bool(env_cfg.get("randomize_layout", True)),
             horizon=horizon,
             sac_reward=reward_cfg,
+            include_proprio=include_proprio,
         )
     )
 
@@ -128,6 +129,12 @@ def main():
         help="Run an in-distribution rollout eval for v2 checkpoint after training",
     )
     parser.add_argument(
+        "--proprio",
+        action="store_true",
+        help="Append gripper proprioception (+3 dims) to the obs. The BC checkpoint must "
+             "have been trained with --proprio so the actor/critic input dims match.",
+    )
+    parser.add_argument(
         "--write-eval-alias",
         action="store_true",
         help="Copy final v2 checkpoint to checkpoints/cond_c_sac/cond_c_sac_final.zip so "
@@ -155,7 +162,7 @@ def main():
         f"actor_warmup={sac_cfg['bc']['actor_warmup_steps']}"
     )
 
-    env = make_training_env(cfg, args.seed)
+    env = make_training_env(cfg, args.seed, include_proprio=args.proprio)
 
     # --- Build SAC first (it converts gym->gymnasium spaces; demo buffer needs the
     # converted spaces because SB3 2.8's ReplayBuffer rejects legacy gym.spaces.Box). ---
@@ -288,10 +295,11 @@ def main():
             sac_path=final_path,
             bc_dir=os.path.dirname(args.bc_checkpoint) or "checkpoints",
             eval_cfg=cfg,
+            include_proprio=args.proprio,
         )
 
 
-def run_v2_eval(sac_path: str, bc_dir: str, eval_cfg: dict) -> None:
+def run_v2_eval(sac_path: str, bc_dir: str, eval_cfg: dict, include_proprio: bool = False) -> None:
     """Run a v2 in-distribution rollout eval; writes results/cond_c_v2_in_dist_eval.json.
 
     Wraps eval/rollout.eval_condition with a temp out_dir so v1's
@@ -317,6 +325,7 @@ def run_v2_eval(sac_path: str, bc_dir: str, eval_cfg: dict) -> None:
         sac_path,
         novel=False,
         out_dir=str(tmp_dir),
+        include_proprio=include_proprio,
     )
     src = tmp_dir / "cond_c_in_dist_eval.json"
     dst = Path("results/cond_c_v2_in_dist_eval.json")
