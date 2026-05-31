@@ -31,12 +31,17 @@ def train_condition(
     cfg: dict,
     device: torch.device,
     include_proprio: bool = False,
+    include_objpose: bool = False,
 ):
-    from env.proprio import PROPRIO_DIM
+    from env.proprio import OBJPOSE_DIM, PROPRIO_DIM
 
-    input_dim = (512 if condition == "vision" else 1024) + (PROPRIO_DIM if include_proprio else 0)
+    extra = OBJPOSE_DIM if include_objpose else (PROPRIO_DIM if include_proprio else 0)
+    input_dim = (512 if condition == "vision" else 1024) + extra
     encoder = CLIPEncoder(device=str(device))
-    dataset = ExpertDemoDataset(demo_dir, encoder, condition=condition, include_proprio=include_proprio)
+    dataset = ExpertDemoDataset(
+        demo_dir, encoder, condition=condition,
+        include_proprio=include_proprio, include_objpose=include_objpose,
+    )
 
     n_val = max(1, int(0.1 * len(dataset)))
     n_train = len(dataset) - n_val
@@ -110,6 +115,11 @@ def main():
         action="store_true",
         help="Append table-relative gripper position (+3 dims) to the obs (needs eef_pos in demos)",
     )
+    parser.add_argument(
+        "--objpose",
+        action="store_true",
+        help="Append gripper + near/far block xyz (+9 dims); needs eef_pos/target_pos/distractor_pos in demos",
+    )
     args = parser.parse_args()
 
     if args.replace and os.path.isdir(args.out_dir):
@@ -154,6 +164,7 @@ def main():
             cfg,
             device,
             include_proprio=args.proprio,
+            include_objpose=args.objpose,
         )
     if args.condition in ("vision_lang", "both"):
         train_condition(
@@ -163,6 +174,7 @@ def main():
             cfg,
             device,
             include_proprio=args.proprio,
+            include_objpose=args.objpose,
         )
 
 

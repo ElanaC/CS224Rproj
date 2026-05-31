@@ -11,7 +11,7 @@ import torch
 from torch.utils.data import Dataset
 
 from env.clip_encoder import CLIPEncoder
-from env.proprio import proprio_from_eef
+from env.proprio import objpose_feature, proprio_from_eef
 
 
 class ExpertDemoDataset(Dataset):
@@ -22,11 +22,13 @@ class ExpertDemoDataset(Dataset):
         condition: str = "vision_lang",
         episode_indices: list[int] | None = None,
         include_proprio: bool = False,
+        include_objpose: bool = False,
     ):
         self.demo_dir = demo_dir
         self.encoder = clip_encoder
         self.condition = condition
-        self.include_proprio = bool(include_proprio)
+        self.include_objpose = bool(include_objpose)
+        self.include_proprio = bool(include_proprio) and not self.include_objpose
         paths = sorted(glob.glob(os.path.join(demo_dir, "episode_*.h5")))
         if episode_indices is not None:
             paths = [paths[i] for i in episode_indices if i < len(paths)]
@@ -51,14 +53,22 @@ class ExpertDemoDataset(Dataset):
                 images = f["images"]
                 actions = f["actions"][:]
                 instruction = f.attrs["instruction"]
-                eef_pos = None
-                if self.include_proprio:
+                eef_pos = target_pos = distractor_pos = None
+                if self.include_proprio or self.include_objpose:
                     if "eef_pos" not in f:
                         raise KeyError(
-                            f"{path} has no 'eef_pos' dataset; re-collect demos with the "
-                            f"updated data/collect.py to use include_proprio."
+                            f"{path} has no 'eef_pos'; re-collect demos with the updated "
+                            f"data/collect.py to use proprio/objpose."
                         )
                     eef_pos = f["eef_pos"][:]
+                if self.include_objpose:
+                    if "target_pos" not in f or "distractor_pos" not in f:
+                        raise KeyError(
+                            f"{path} has no 'target_pos'/'distractor_pos'; re-collect demos "
+                            f"with the updated data/collect.py to use objpose."
+                        )
+                    target_pos = f["target_pos"][:]
+                    distractor_pos = f["distractor_pos"][:]
                 z_lang = None
                 if self.condition == "vision_lang":
                     z_lang = self.encoder.encode_text(instruction)
@@ -68,7 +78,9 @@ class ExpertDemoDataset(Dataset):
                     else:
                         z_vis = self.encoder.encode_image(images[t])
                         obs = np.concatenate([z_vis, z_lang])
-                    if self.include_proprio:
+                    if self.include_objpose:
+                        obs = np.concatenate([obs, objpose_feature(eef_pos[t], target_pos[t], distractor_pos[t])])
+                    elif self.include_proprio:
                         obs = np.concatenate([obs, proprio_from_eef(eef_pos[t])])
                     self._obs_cache.append(obs.astype(np.float32))
                     self._action_cache.append(actions[t].astype(np.float32))

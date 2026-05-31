@@ -173,6 +173,7 @@ def eval_condition(
     novel: bool,
     out_dir: str,
     include_proprio: bool = False,
+    include_objpose: bool = False,
 ):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     results = []
@@ -186,6 +187,7 @@ def eval_condition(
                 randomize_colors=not novel,
                 randomize_layout=True,
                 include_proprio=include_proprio,
+                include_objpose=include_objpose,
             )
             model, _ = PolicyMLP.load(os.path.join(bc_dir, "cond_a_bc.pt"), map_location=device)
             model.to(device).eval()
@@ -200,6 +202,7 @@ def eval_condition(
                 randomize_colors=not novel,
                 randomize_layout=True,
                 include_proprio=include_proprio,
+                include_objpose=include_objpose,
             )
             model, _ = PolicyMLP.load(os.path.join(bc_dir, "cond_b_bc.pt"), map_location=device)
             model.to(device).eval()
@@ -217,6 +220,7 @@ def eval_condition(
                     randomize_colors=not novel,
                     randomize_layout=True,
                     include_proprio=include_proprio,
+                    include_objpose=include_objpose,
                 )
             )
             ep_result = rollout_sac(
@@ -258,6 +262,11 @@ def main():
         action="store_true",
         help="Use gripper-proprioception obs (+3 dims). Checkpoints must be proprio-trained.",
     )
+    parser.add_argument(
+        "--objpose",
+        action="store_true",
+        help="Use object-pose obs (+9 dims: gripper + near/far blocks). Checkpoints must be objpose-trained.",
+    )
     args = parser.parse_args()
 
     cfg = load_config(args.config)
@@ -277,6 +286,7 @@ def main():
             args.novel,
             args.out_dir,
             include_proprio=args.proprio,
+            include_objpose=args.objpose,
         )
 
 

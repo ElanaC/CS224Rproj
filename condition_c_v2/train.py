@@ -63,7 +63,8 @@ def clear_out_dir(path: str) -> None:
     os.makedirs(path, exist_ok=True)
 
 
-def make_training_env(cfg: dict, seed: int, include_proprio: bool = False):
+def make_training_env(cfg: dict, seed: int, include_proprio: bool = False,
+                      include_objpose: bool = False):
     env_cfg = cfg["sac_v2"]["env"]
     reward_cfg = cfg["sac_v2"]["reward"]
     horizon = int(env_cfg.get("horizon", 300))
@@ -77,6 +78,7 @@ def make_training_env(cfg: dict, seed: int, include_proprio: bool = False):
             horizon=horizon,
             sac_reward=reward_cfg,
             include_proprio=include_proprio,
+            include_objpose=include_objpose,
         )
     )
 
@@ -135,6 +137,12 @@ def main():
              "have been trained with --proprio so the actor/critic input dims match.",
     )
     parser.add_argument(
+        "--objpose",
+        action="store_true",
+        help="Append gripper + near/far block xyz (+9 dims) to the obs. BC checkpoint must "
+             "have been trained with --objpose so dims match. Takes precedence over --proprio.",
+    )
+    parser.add_argument(
         "--write-eval-alias",
         action="store_true",
         help="Copy final v2 checkpoint to checkpoints/cond_c_sac/cond_c_sac_final.zip so "
@@ -162,7 +170,7 @@ def main():
         f"actor_warmup={sac_cfg['bc']['actor_warmup_steps']}"
     )
 
-    env = make_training_env(cfg, args.seed, include_proprio=args.proprio)
+    env = make_training_env(cfg, args.seed, include_proprio=args.proprio, include_objpose=args.objpose)
 
     # --- Build SAC first (it converts gym->gymnasium spaces; demo buffer needs the
     # converted spaces because SB3 2.8's ReplayBuffer rejects legacy gym.spaces.Box). ---
@@ -296,10 +304,12 @@ def main():
             bc_dir=os.path.dirname(args.bc_checkpoint) or "checkpoints",
             eval_cfg=cfg,
             include_proprio=args.proprio,
+            include_objpose=args.objpose,
         )
 
 
-def run_v2_eval(sac_path: str, bc_dir: str, eval_cfg: dict, include_proprio: bool = False) -> None:
+def run_v2_eval(sac_path: str, bc_dir: str, eval_cfg: dict, include_proprio: bool = False,
+                include_objpose: bool = False) -> None:
     """Run a v2 in-distribution rollout eval; writes results/cond_c_v2_in_dist_eval.json.
 
     Wraps eval/rollout.eval_condition with a temp out_dir so v1's
@@ -326,6 +336,7 @@ def run_v2_eval(sac_path: str, bc_dir: str, eval_cfg: dict, include_proprio: boo
         novel=False,
         out_dir=str(tmp_dir),
         include_proprio=include_proprio,
+        include_objpose=include_objpose,
     )
     src = tmp_dir / "cond_c_in_dist_eval.json"
     dst = Path("results/cond_c_v2_in_dist_eval.json")
