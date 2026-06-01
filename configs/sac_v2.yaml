@@ -27,14 +27,15 @@ sac_v2:
     init_critic_from_bc: true
 
   bc:
-    # Strong, ~constant BC anchor (coef == coef_floor => no real decay). With Q
-    # normalization on, this makes imitation of the lifting oracle the dominant actor
-    # signal early, instead of the reach-and-hover Q optimum the policy got stuck in.
+    # DECAYING BC anchor: start strong (20) to lock in grounding early, then decay to a
+    # small floor (1) over 150k updates so the back half of training is RL-driven and the
+    # actor can fine-tune the grasp beyond the imitation plateau (pure imitation of the
+    # oracle plateaus at ~0.01 MSE, which grounds 0.9 but never quite executes the lift).
     coef: 20.0
-    decay_steps: 200000
+    decay_steps: 150000
     batch_size: 128
     actor_warmup_steps: 1000
-    coef_floor: 20.0
+    coef_floor: 1.0  # was 20 (constant); now a light residual leash so grounding doesn't collapse
     # TD3+BC Q normalization: divide the actor's Q term by mean|Q| so bc_coef actually
     # bites (without this the BC term was ~0.01 vs Q ~15 and had no effect).
     normalize_q: true
