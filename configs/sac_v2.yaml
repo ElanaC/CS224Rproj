@@ -1,0 +1,88 @@
+# Condition C v2: SAC fine-tuning with full BC init, BC regularization, and
+# demo-mixed replay. Used by condition_c_v2/train.py and modal_train_sac_v2.py.
+
+sac_v2:
+  total_timesteps: 500000
+  learning_rate: 3.0e-4
+  buffer_size: 200000
+  batch_size: 256
+  gamma: 0.99
+  tau: 0.005
+  checkpoint_freq: 50000
+  # learning_starts is in env steps. Small because the demo buffer is pre-filled
+  # so training can begin immediately; the 1k window is just enough to seed the
+  # online buffer with a few hundred on-policy transitions.
+  learning_starts: 1000
+  # Fixed (not auto) entropy coefficient. In the first run auto-tuning let ent_coef
+  # run away 0.02 -> 0.73 once the critic diverged, driving the policy toward random.
+  # A small fixed temperature removes that feedback loop; the demo replay + BC floor
+  # supply the lift signal so we don't need aggressive online exploration.
+  ent_coef: 0.05
+  target_entropy: -3.5  # unused while ent_coef is fixed; kept for reference
+  gradient_steps: 1
+  train_freq: 1
+
+  init:
+    log_std_init: -2.302585  # ln(0.1) -> initial std ~ 0.1 around BC actions
+    init_critic_from_bc: true
+
+  bc:
+    # Constant strong BC anchor (coef == coef_floor => no decay). The decay experiment
+    # degraded grounding (alignment 0.80 -> 0.50 as the anchor released) without producing
+    # lifts, so we revert: the strong anchor holds the ~0.90 grounding that object-pose
+    # enables. Lifting stays hard, but grounding is the headline result.
+    coef: 20.0
+    decay_steps: 200000
+    batch_size: 128
+    actor_warmup_steps: 1000
+    coef_floor: 20.0
+    # TD3+BC Q normalization: divide the actor's Q term by mean|Q| so bc_coef actually
+    # bites (without this the BC term was ~0.01 vs Q ~15 and had no effect).
+    normalize_q: true
+    q_alpha: 1.0
+    # Supervised BC pretrain of the actor on the oracle demos before RL starts, so the
+    # policy begins from a lifting (oracle) behaviour instead of cond_b's reach-and-hover.
+    pretrain_steps: 5000
+
+  demo:
+    n_episodes: 100
+    only_successful: true
+    # 0.5: keep plenty of oracle (lifting) transitions in each batch now that the
+    # critic is LayerNorm-stabilized against the +terminal overweighting.
+    fraction: 0.5
+    # Saves to disk so multi-run experiments don't re-collect.
+    cache_path: checkpoints/cond_c_sac_v2/demo_buffer.pkl
+
+  env:
+    horizon: 300  # was 1000; sparse-reward exploration is much easier here
+    randomize_colors: true
+    randomize_layout: true
+
+  reward:
+    # Lift-dominant reward (objpose run). The grasp bonus became a local optimum: the
+    # policy reached the cube and closed the gripper to collect +2 without ever lifting.
+    # Now success dominates everything so the only way to big reward is an actual lift.
+    success_bonus: 10.0        # 2 -> 10: lifting the right block is overwhelmingly the goal
+    wrong_object_penalty: -10.0  # symmetric: strongly discourage grabbing the wrong block (keeps grounding)
+    reach_scale: 1.0
+    lift_scale: 4.0            # dense cube-z-rise shaping, kept
+    descent_scale: 2.0
+    descent_gate_xy: 0.06
+    closer_to_distractor_penalty: 0.0
+    time_penalty: 0.001
+    # Grasp bonus REMOVED (set 0): it rewarded reach+close without a lift, a local optimum.
+    grasp_bonus: 0.0
+    grasp_gate_3d: 0.04
+    grasp_gripper_thresh: 0.0
+    early_terminate: true
+    lift_z_min_above_table: 0.02
+
+eval:
+  n_episodes: 50
+  task_alignment_threshold: 0.12
+
+oracle:
+  max_steps: 500
+  pos_gain: 8.0
+  gripper_open: -1.0
+  gripper_close: 1.0
